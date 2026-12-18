@@ -460,6 +460,16 @@ footer {
   .recognitions ul {
     margin-left: 0;
   }
+  .statement-pin {
+    display: flex;
+    flex-direction: column;
+  }
+  .statement {
+    flex: 1;
+    justify-content: center;
+    padding-bottom: 12vh;
+    font-size: 12.5vw;
+  }
   .about-grid {
     grid-template-columns: 1fr;
   }

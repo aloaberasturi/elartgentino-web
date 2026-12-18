@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.2,
+        outDelay: Math.abs(r(3)) * 0.14,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -172,17 +172,17 @@ function FallingStatement() {
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
       const p = clamp01((window.innerHeight - rect.top) / rect.height)
-      const reveal = clamp01((p - 0.86) / 0.07)
+      const reveal = clamp01((p - 0.7) / 0.06)
       for (const l of letters) {
-        const tin = clamp01((p - 0.04 - l.delay) / 0.24)
-        const tout = l.stays ? 0 : clamp01((p - 0.46 - l.outDelay) / 0.22)
+        const tin = clamp01((p - 0.03 - l.delay) / 0.2)
+        const tout = l.stays ? 0 : clamp01((p - 0.38 - l.outDelay) / 0.18)
         const y = (1 - easeOutBack(tin)) * -110 + tout * tout * 130
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
         l.el.style.transform =
           `translate(${tout * l.drift}vw, calc(${y}vh + ${l.y})) ` +
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
-        if (l.stays) l.el.style.color = reveal > 0.5 ? 'var(--red)' : ''
+        if (l.stays) l.el.style.color = reveal > 0.3 ? 'var(--red)' : ''
       }
       accent.style.opacity = String(reveal)
       accent.style.transform = `translateY(${(1 - easeOutBack(reveal)) * -60}vh) rotate(32deg)`
