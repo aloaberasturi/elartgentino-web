@@ -70,20 +70,8 @@ footer {
   opacity: 1;
   transform: none;
 }
-.reveal-letters .brush span {
-  opacity: 0;
-  transform: translateY(0.4em) rotate(calc(var(--rot) * 4)) scale(var(--s));
-  transition:
-    opacity 0.6s ease var(--d),
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d);
-}
-.reveal-letters.in .brush span {
-  opacity: 1;
-  transform: translateY(var(--y)) rotate(var(--rot)) scale(var(--s));
-}
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal-letters .brush span {
+  .reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -174,7 +162,18 @@ footer {
 
 /* ---------- statement ---------- */
 .statement-wrap {
-  min-height: 100vh;
+  height: 320vh;
+  padding: 0;
+}
+.statement-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  padding: clamp(5rem, 10vw, 7rem) clamp(1.2rem, 3.5vw, 4rem) 0;
+}
+.statement .brush span {
+  will-change: transform, opacity;
 }
 .statement {
   display: flex;

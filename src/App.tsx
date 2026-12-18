@@ -123,6 +123,84 @@ function SectionHead({ index, label, code }: { index: number; label: string; cod
   )
 }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const easeOutBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
+
+/**
+ * Scroll-scrubbed statement, like olhalazarieva.com: while the section is pinned, the
+ * letters drop into place from above; scrolling further, some of them come loose and
+ * tumble down out of the frame.
+ */
+function FallingStatement() {
+  const wrap = useRef<HTMLElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    const section = wrap.current
+    const h1 = title.current
+    if (!section || !h1) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const letters = [...h1.querySelectorAll<HTMLSpanElement>('.brush span')].map((el, i) => {
+      const r = (k: number) => wobble(i * 13 + k)
+      return {
+        el,
+        base: el.style.getPropertyValue('--rot'),
+        y: el.style.getPropertyValue('--y'),
+        s: el.style.getPropertyValue('--s'),
+        delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
+        falls: r(2) > 0.25,
+        outDelay: Math.abs(r(3)) * 0.14,
+        spin: r(4) * 140,
+        drift: r(5) * 12,
+      }
+    })
+
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rect = section.getBoundingClientRect()
+      // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
+      const p = clamp01((window.innerHeight - rect.top) / rect.height)
+      for (const l of letters) {
+        const tin = clamp01((p - 0.06 - l.delay) / 0.2)
+        const tout = l.falls ? clamp01((p - 0.6 - l.outDelay) / 0.24) : 0
+        const y = (1 - easeOutBack(tin)) * -110 + tout * tout * 130
+        const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
+        l.el.style.opacity = String(Math.min(1, tin * 3))
+        l.el.style.transform =
+          `translate(${tout * l.drift}vw, calc(${y}vh + ${l.y})) ` +
+          `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
+      }
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return (
+    <section ref={wrap} className="dark statement-wrap">
+      <div className="statement-pin">
+        <SectionHead index={1} label="PARA MÍ" code="ART/1" />
+        <h1 ref={title} className="statement">
+          <Brush text="NO HAGAS" seed={2} />
+          <Brush text="COSAS QUE" seed={3} className="gray" />
+          <Brush text="ESTÉN" seed={4} className="gray" />
+          <Brush text="DE MODA." seed={5} />
+        </h1>
+      </div>
+    </section>
+  )
+}
+
 function ParisClock() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -215,7 +293,6 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
 
 export default function App() {
   const [selected, setSelected] = useState<Work | null>(null)
-  const statement = useReveal<HTMLHeadingElement>()
 
   return (
     <>
@@ -244,15 +321,7 @@ export default function App() {
         <span className="corner br">DESLIZA ↓</span>
       </section>
 
-      <section className="dark statement-wrap">
-        <SectionHead index={1} label="PARA MÍ" code="ART/1" />
-        <h1 ref={statement} className="statement reveal-letters">
-          <Brush text="NO HAGAS" seed={2} />
-          <Brush text="COSAS QUE" seed={3} className="gray" />
-          <Brush text="ESTÉN" seed={4} className="gray" />
-          <Brush text="DE MODA." seed={5} />
-        </h1>
-      </section>
+      <FallingStatement />
 
       <section id="proyectos" className="dark">
         <SectionHead index={2} label="PROYECTOS" code="ART/2" />
