@@ -1,12 +1,17 @@
-.typed {
-  font-family: var(--type);
-  letter-spacing: 0.02em;
+/* ---------- brush lettering ---------- */
+.brush {
+  display: inline-block;
+  font-family: var(--brush);
+  font-weight: 400;
+  line-height: 0.9;
+  filter: url(#ink);
 }
-.red {
-  color: var(--red);
+.brush span {
+  display: inline-block;
+  transform: translateY(var(--y)) rotate(var(--rot)) scale(var(--s));
 }
-.blue {
-  color: var(--blue);
+.brush .space {
+  width: 0.3em;
 }
 
 /* ---------- nav ---------- */
@@ -17,260 +22,207 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.6rem clamp(1rem, 4vw, 3rem);
-  background: rgba(247, 244, 236, 0.94);
-  backdrop-filter: blur(4px);
+  padding: 0.8rem clamp(1rem, 4vw, 3rem);
+  background: rgba(251, 250, 247, 0.95);
 }
-.logo {
-  font-family: var(--brush);
-  font-size: 1.7rem;
+.nav-signature {
+  height: 34px;
+  width: auto;
 }
 .nav nav {
   display: flex;
-  gap: clamp(0.8rem, 2.5vw, 2rem);
-  font-size: 1.15rem;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  font-size: 12px;
+  text-transform: uppercase;
 }
 .nav nav a:hover {
-  color: var(--red);
+  text-decoration: underline;
 }
 
-/* ---------- layout ---------- */
 section {
   padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem);
-  max-width: 1200px;
+  max-width: 1300px;
   margin: 0 auto;
 }
 h2 {
-  position: relative;
-  display: inline-block;
-  font-family: var(--brush);
-  font-weight: 400;
   font-size: clamp(3rem, 8vw, 5.5rem);
-  line-height: 1;
-  margin: 0 0 2.5rem;
-}
-.stroke {
-  position: absolute;
-  left: -4%;
-  bottom: -0.15em;
-  width: 108%;
-  height: 0.3em;
-}
-.stroke path {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 7;
-  stroke-linecap: round;
-  opacity: 0.85;
+  font-weight: 400;
+  margin: 0 0 3rem;
 }
 
-/* ---------- polaroid + tape ---------- */
-.polaroid {
+/* ---------- cover (like his CV) ---------- */
+.cover {
   position: relative;
-  display: block;
-  background: #fff;
-  padding: 0.7rem 0.7rem 0;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 10px 24px rgba(0, 0, 0, 0.12);
-  transition: transform 0.35s, box-shadow 0.35s;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  min-height: 82vh;
 }
-.polaroid img {
+.cover-signature {
+  width: min(520px, 90%);
+  justify-self: center;
+}
+.cover-tag {
+  font-size: 12px;
+}
+.flower {
+  display: block;
+  color: var(--ink);
+}
+.cover-flower {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  width: 34px;
+  transform: translateX(-50%);
+}
+
+/* ---------- concept ---------- */
+.concept {
+  text-align: center;
+  padding-top: 0;
+}
+.concept-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  margin: 0;
+  font-size: clamp(3.2rem, 10vw, 8rem);
+  font-weight: 400;
+}
+.concept-text .small {
+  font-size: 0.62em;
+}
+.concept-text .big {
+  font-size: 1.3em;
+}
+
+/* ---------- projects ---------- */
+.project {
+  margin-bottom: clamp(4rem, 9vw, 7rem);
+}
+.project img {
+  width: 100%;
+  height: auto;
+}
+.project-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 1.8rem;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.project-caption > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+.roles {
+  text-align: left;
+  min-width: 11rem;
+}
+.award {
+  color: var(--muted);
+}
+
+/* ---------- works mosaic ---------- */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px;
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.8rem;
+  font-size: 11px;
+  text-align: left;
+  background: rgba(251, 250, 247, 0.9);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tile:hover .tile-caption,
+.tile:focus-visible .tile-caption {
+  opacity: 1;
+}
+.more {
+  margin-top: 1.5rem;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.more a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- about ---------- */
+.about {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.portraits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.portraits img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
 }
-.polaroid .caption {
-  display: block;
-  padding: 0.6rem 0.2rem 0.8rem;
-  font-family: var(--hand);
-  font-size: 1.1rem;
-  line-height: 1.2;
-  text-align: center;
+.about-text h2 {
+  margin-bottom: 1.5rem;
 }
-.tape {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  z-index: 1;
-  width: 110px;
-  height: 30px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(238, 228, 200, 0.75);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 97% 100%, 2% 96%, 0 50%);
+.about-text p {
+  margin-bottom: 1em;
+  max-width: 34rem;
 }
 
-/* ---------- hero ---------- */
-.hero {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 3rem;
-  align-items: center;
-  min-height: 86vh;
-}
-.hero-text {
+/* ---------- contact: electric blue panel ---------- */
+.contact {
   position: relative;
-}
-.hero h1 {
-  font-family: var(--brush);
-  font-weight: 400;
-  font-size: clamp(4.5rem, 12vw, 9.5rem);
-  line-height: 0.85;
-  margin: 0 0 1.5rem;
-  letter-spacing: -0.01em;
-}
-.hero p {
-  margin: 0.2rem 0;
-  font-size: 1.3rem;
-}
-.tagline {
-  color: var(--muted);
-}
-.flower {
-  display: block;
-}
-.hero-flower {
-  position: absolute;
-  top: -3.5rem;
-  left: 52%;
-  width: 72px;
-  transform: rotate(12deg);
-}
-.hero-image {
-  transform: rotate(2deg);
-  max-width: 480px;
-  justify-self: center;
-}
-.hero-image:hover {
-  transform: rotate(0deg) scale(1.01);
-}
-
-/* ---------- quote ---------- */
-.quote {
-  margin: 0 auto;
-  max-width: 780px;
-  padding: 1rem clamp(1rem, 4vw, 3rem) 2rem;
-  text-align: center;
-}
-.quote p {
-  font-size: 1.15rem;
-  line-height: 1.8;
-}
-
-/* ---------- wall of works ---------- */
-.wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 2.5rem 2rem;
-  padding-top: 0.5rem;
-}
-.tile:hover {
-  z-index: 2;
-  transform: rotate(0deg) scale(1.05) !important;
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.15),
-    0 20px 40px rgba(0, 0, 0, 0.18);
-}
-
-/* ---------- collaborations ---------- */
-.collabs {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 2rem;
-}
-.collabs li {
+  max-width: none;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(5rem, 12vw, 9rem) 1rem;
+  background: var(--blue);
+  color: #fff;
 }
-.collabs strong {
-  font-family: var(--brush);
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1.1;
+.contact-signature {
+  width: min(420px, 80%);
+  filter: invert(1);
 }
-.collabs li:nth-child(4n + 1) strong {
-  color: var(--red);
-}
-.collabs li:nth-child(4n + 3) strong {
-  color: var(--blue);
-}
-.collabs span {
-  color: var(--muted);
-}
-
-/* ---------- about ---------- */
-.paper {
-  position: relative;
-  max-width: 44rem;
-  padding: 2rem 2.2rem;
-  background: #fffdf6;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-  transform: rotate(-0.8deg);
-  font-size: 1.25rem;
-}
-.paper p {
-  margin: 0 0 1rem;
-}
-.paper em {
-  font-family: var(--brush);
-  font-style: normal;
-  font-size: 1.35em;
-}
-.paper-flower {
-  position: absolute;
-  right: -28px;
-  bottom: -28px;
-  width: 64px;
-  transform: rotate(-14deg);
-}
-
-/* ---------- contact ---------- */
-.contact {
+.contact-lines {
   text-align: center;
+  font-size: 13px;
 }
-.shout {
-  font-size: clamp(4rem, 13vw, 10rem);
-  margin-bottom: 1rem;
+.contact-lines a:hover {
+  text-decoration: underline;
 }
-.contact p {
-  font-size: 1.3rem;
+.contact-flower {
+  width: 34px;
+  color: var(--yellow);
 }
-.contact .links {
-  display: flex;
-  justify-content: center;
-  gap: 1.2rem;
-  margin-top: 1.5rem;
-}
-.contact .links a {
-  font-family: var(--brush);
-  font-size: 1.6rem;
-  padding: 0.3rem 1.4rem;
-  border: 3px solid var(--ink);
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  transition: background 0.2s, color 0.2s;
-}
-.contact .links a:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 2rem clamp(1rem, 4vw, 3rem);
-  color: var(--muted);
-}
-.signature {
-  font-family: var(--brush);
-  font-size: 1.8rem;
-  color: var(--ink);
-  transform: rotate(-4deg);
+.contact-flower path {
+  stroke: var(--ink);
 }
 
 /* ---------- lightbox ---------- */
@@ -280,62 +232,59 @@ footer {
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
-  background: rgba(20, 18, 15, 0.88);
+  padding: 2rem;
+  background: rgba(251, 250, 247, 0.97);
 }
-.polaroid.big {
-  margin: 0;
+.lightbox figure {
   display: flex;
-  gap: 1.5rem;
+  gap: 2rem;
   align-items: flex-end;
-  padding: 1rem;
-  max-width: 1000px;
-  transform: rotate(-0.6deg);
+  margin: 0;
 }
-.polaroid.big img {
-  width: min(70vh, 60vw);
+.lightbox img {
+  width: min(78vh, 62vw);
 }
-.polaroid.big figcaption {
+.lightbox figcaption {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  min-width: 220px;
-  max-width: 280px;
+  gap: 0.6rem;
+  width: 220px;
+  font-size: 11px;
+  text-transform: uppercase;
 }
-.polaroid.big strong {
-  font-family: var(--brush);
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1.1;
-}
-.polaroid.big a {
-  color: var(--red);
+.lightbox figcaption a {
+  text-decoration: underline;
 }
 .close {
   position: absolute;
-  top: -2.8rem;
-  right: 0;
-  color: var(--paper);
-  font-size: 2.4rem;
+  top: 1.2rem;
+  right: 1.5rem;
+  font-size: 12px;
+  text-transform: uppercase;
 }
 
 @media (max-width: 760px) {
   .nav nav {
     display: none;
   }
-  .hero {
+  .cover {
     grid-template-columns: 1fr;
-    min-height: auto;
+    justify-items: center;
+    text-align: center;
+    min-height: 70vh;
   }
-  .hero-flower {
-    left: auto;
-    right: 0;
+  .project-caption {
+    flex-direction: column;
+    gap: 1rem;
   }
-  .polaroid.big {
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .lightbox figure {
     flex-direction: column;
     align-items: flex-start;
   }
-  .polaroid.big img {
+  .lightbox img {
     width: 100%;
   }
 }
