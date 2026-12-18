@@ -152,9 +152,9 @@ function FallingStatement() {
         base: el.style.getPropertyValue('--rot'),
         y: el.style.getPropertyValue('--y'),
         s: el.style.getPropertyValue('--s'),
-        delay: (i / 30) * 0.08 + Math.abs(r(1)) * 0.02,
+        delay: (i / 30) * 0.057 + Math.abs(r(1)) * 0.014,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.18,
+        outDelay: Math.abs(r(3)) * 0.129,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -181,8 +181,8 @@ function FallingStatement() {
       if (Math.abs(target - p) > 0.0005) frame = requestAnimationFrame(update)
       else p = target
       for (const l of letters) {
-        const tin = clamp01((p - 0.03 - l.delay) / 0.1)
-        const tout = l.stays ? 0 : clamp01((p - 0.28 - l.outDelay) / 0.3)
+        const tin = clamp01((p - 0.021 - l.delay) / 0.071)
+        const tout = l.stays ? 0 : clamp01((p - 0.2 - l.outDelay) / 0.214)
         const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
@@ -191,7 +191,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      const ama = p > 0.66
+      const ama = p > 0.471
       if (ama && !h1.classList.contains('ama')) {
         // Park the accent right above the last A (it lives outside the letter so the
         // ink filter does not clip it while it falls).
