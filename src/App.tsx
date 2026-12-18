@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.14,
+        outDelay: Math.abs(r(3)) * 0.2,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -174,12 +174,15 @@ function FallingStatement() {
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
       const target = clamp01((window.innerHeight - rect.top) / rect.height)
+      // Nothing to redraw once settled (e.g. while scrolling the rest of the page).
+      if (target === p) return
       // Inertia: ease towards the scroll position instead of jumping to it.
       p = p < 0 ? target : p + (target - p) * 0.08
       if (Math.abs(target - p) > 0.0005) frame = requestAnimationFrame(update)
+      else p = target
       for (const l of letters) {
         const tin = clamp01((p - 0.03 - l.delay) / 0.2)
-        const tout = l.stays ? 0 : clamp01((p - 0.28 - l.outDelay) / 0.24)
+        const tout = l.stays ? 0 : clamp01((p - 0.2 - l.outDelay) / 0.32)
         const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
@@ -188,7 +191,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      const ama = p > 0.64
+      const ama = p > 0.6
       if (ama && !h1.classList.contains('ama')) {
         // Park the accent right above the last A (it lives outside the letter so the
         // ink filter does not clip it while it falls).
@@ -324,29 +327,20 @@ function useNavTheme() {
   useEffect(() => {
     const nav = ref.current
     if (!nav) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const y = nav.offsetHeight / 2
-      const under = document
-        .elementsFromPoint(window.innerWidth / 2, y)
-        .find((el) => !nav.contains(el) && el.closest('.light, .dark'))
-        ?.closest('.light, .dark')
-      const dark = under?.classList.contains('dark') ?? false
-      nav.classList.toggle('on-dark', dark)
-      nav.classList.toggle('on-light', !dark)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
+    // Observe a thin band at nav height instead of measuring on every scroll event.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const dark = e.target.classList.contains('dark')
+          nav.classList.toggle('on-dark', dark)
+          nav.classList.toggle('on-light', !dark)
+        }
+      },
+      { rootMargin: `-30px 0px -${window.innerHeight - 31}px 0px` },
+    )
+    document.querySelectorAll('.light, .dark').forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
   return ref
 }

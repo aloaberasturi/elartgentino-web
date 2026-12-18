@@ -188,12 +188,12 @@ footer {
 /* ---------- statement ---------- */
 .statement-wrap {
   position: relative;
-  height: 520vh;
+  height: 900vh;
   padding: 0;
 }
 @media (max-width: 900px) {
   .statement-wrap {
-    height: 440vh;
+    height: 800vh;
   }
 }
 .statement-pin {
