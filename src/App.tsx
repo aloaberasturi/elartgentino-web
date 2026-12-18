@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.14,
+        outDelay: Math.abs(r(3)) * 0.12,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -165,6 +165,7 @@ function FallingStatement() {
     accent.className = 'hidden-accent'
     accent.setAttribute('aria-hidden', 'true')
     letters[ACCENT_ON]?.el.appendChild(accent)
+    for (const l of letters) if (l.stays) l.el.classList.add('stay')
 
     let frame = 0
     const update = () => {
@@ -172,20 +173,18 @@ function FallingStatement() {
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
       const p = clamp01((window.innerHeight - rect.top) / rect.height)
-      const reveal = clamp01((p - 0.7) / 0.06)
-      for (const l of letters) {
+            for (const l of letters) {
         const tin = clamp01((p - 0.03 - l.delay) / 0.2)
-        const tout = l.stays ? 0 : clamp01((p - 0.38 - l.outDelay) / 0.18)
+        const tout = l.stays ? 0 : clamp01((p - 0.32 - l.outDelay) / 0.16)
         const y = (1 - easeOutBack(tin)) * -110 + tout * tout * 130
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
         l.el.style.transform =
           `translate(${tout * l.drift}vw, calc(${y}vh + ${l.y})) ` +
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
-        if (l.stays) l.el.style.color = reveal > 0.3 ? 'var(--red)' : ''
       }
-      accent.style.opacity = String(reveal)
-      accent.style.transform = `translateY(${(1 - easeOutBack(reveal)) * -60}vh) rotate(32deg)`
+      // Time-based (not scroll-based) so the word turns red right after the fall.
+      h1.classList.toggle('ama', p > 0.6)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -306,14 +305,48 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
   )
 }
 
+/** Tells the fixed nav whether it sits over a light or a dark section. */
+function useNavTheme() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nav = ref.current
+    if (!nav) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = nav.offsetHeight / 2
+      const under = document
+        .elementsFromPoint(window.innerWidth / 2, y)
+        .find((el) => !nav.contains(el) && el.closest('.light, .dark'))
+        ?.closest('.light, .dark')
+      const dark = under?.classList.contains('dark') ?? false
+      nav.classList.toggle('on-dark', dark)
+      nav.classList.toggle('on-light', !dark)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+  return ref
+}
+
 export default function App() {
   const [selected, setSelected] = useState<Work | null>(null)
+  const navRef = useNavTheme()
 
   return (
     <>
       <InkFilter />
 
-      <header className="nav">
+      <header ref={navRef} className="nav on-light">
         <a href="#top" aria-label="El Artgentino">
           <img src={signature} alt="El Artgentino" className="nav-signature" />
         </a>

@@ -36,5 +36,4 @@ export const works: Work[] = [
   { id: 'DdM2Fo2kaFe', title: 'Retrato de Alexa', date: '2026-09-12' },
   { id: 'Dd_Dc14R9MR', title: 'Flores', date: '2026-10-02' },
   { id: 'DdR9vhnkXC0', title: 'Recuerdos de segunda mano', date: '2026-09-14' },
-  { id: 'DcbBWkLDFz6', title: 'Mapping sobre la Sagrada Familia', date: '2026-08-24' },
 ]
