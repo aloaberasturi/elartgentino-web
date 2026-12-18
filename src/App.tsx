@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { imageFor, postUrl, works, type Work } from './works'
 import { projectImage, projects } from './projects'
+import { brailleTransition, initialLang, locale, tr, type Lang } from './i18n'
 import signature from './assets/signature.png'
 import './App.css'
 
@@ -15,6 +17,12 @@ const recognitions = [
   { name: 'Granada CF × adidas', detail: 'Prêt-a-Poet · Obra en camiseta' },
   { name: 'Agustín Donati', detail: 'Un lenguaje nuevo · Videoclip' },
 ]
+
+const LangContext = createContext<Lang>('es')
+const useT = () => {
+  const lang = useContext(LangContext)
+  return (text: string) => tr(lang, text)
+}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -112,12 +120,13 @@ function InkFilter() {
 }
 
 function SectionHead({ index, label, code }: { index: number; label: string; code: string }) {
+  const t = useT()
   return (
     <div className="section-head">
       <span className="index">
         {index}/5
       </span>
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <span className="code">{code}</span>
     </div>
   )
@@ -189,6 +198,8 @@ function FallingStatement() {
       frame = 0
       const rect = section.getBoundingClientRect()
       const vh = window.innerHeight
+      // Fast iOS flicks reveal the page background (unpainted tiles, toolbar): keep it dark here.
+      document.body.classList.toggle('on-statement', rect.top < vh * 2 && rect.bottom > -vh)
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves
       // (measured on the base height, so the hold extension does not rewind it).
       const target = clamp01((vh - rect.top) / (rect.height - extra))
@@ -268,16 +279,18 @@ function FallingStatement() {
 }
 
 function ParisClock() {
+  const lang = useContext(LangContext)
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30_000)
     return () => clearInterval(t)
   }, [])
-  const time = now.toLocaleTimeString('es-ES', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })
-  return <span>PARÍS, FRANCIA: (GMT+1) {time}</span>
+  const time = now.toLocaleTimeString(locale(lang), { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })
+  return <span>{tr(lang, 'PARÍS, FRANCIA: (GMT+1)')} {time}</span>
 }
 
 function ProjectSlider() {
+  const t = useT()
   const [i, setI] = useState(0)
   const n = projects.length
   const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n])
@@ -296,30 +309,30 @@ function ProjectSlider() {
   return (
     <div className="slider">
       <div className="slide-frame">
-        <img key={p.image} src={projectImage(p.image)} alt={p.title} className="slide-img" />
+        <img key={p.image} src={projectImage(p.image)} alt={t(p.title)} className="slide-img" />
       </div>
       <div className="slide-bar">
-        <button onClick={() => go(-1)} aria-label="Proyecto anterior">
+        <button onClick={() => go(-1)} aria-label={t('Proyecto anterior')}>
           [ ← ]
         </button>
         <span className="counter">
           {pad(i + 1)}/{pad(n)}
         </span>
-        <button onClick={() => go(1)} aria-label="Proyecto siguiente">
+        <button onClick={() => go(1)} aria-label={t('Proyecto siguiente')}>
           [ → ]
         </button>
       </div>
       <div className="slide-caption" key={p.title}>
         <div>
           <h3>
-            <Brush text={p.title.toUpperCase()} seed={i + 20} />
+            <Brush text={t(p.title).toUpperCase()} seed={i + 20} />
           </h3>
-          {p.subtitle && <p>{p.subtitle.toUpperCase()}</p>}
-          {p.award && <p className="muted">{p.award.toUpperCase()}</p>}
+          {p.subtitle && <p>{t(p.subtitle).toUpperCase()}</p>}
+          {p.award && <p className="muted">{t(p.award).toUpperCase()}</p>}
         </div>
         <div className="roles">
           {p.roles.map((r) => (
-            <p key={r}>{r.toUpperCase()}</p>
+            <p key={r}>{t(r).toUpperCase()}</p>
           ))}
         </div>
       </div>
@@ -327,10 +340,12 @@ function ProjectSlider() {
   )
 }
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+const formatDate = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' })
 
 function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
+  const lang = useContext(LangContext)
+  const t = (text: string) => tr(lang, text)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -343,15 +358,15 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
         <img src={imageFor(work.id)} alt={work.title} />
         <figcaption>
           <span>{work.title.toUpperCase()}</span>
-          <span className="muted">{formatDate(work.date).toUpperCase()}</span>
-          {work.note && <span>{work.note.toUpperCase()}</span>}
+          <span className="muted">{formatDate(work.date, lang).toUpperCase()}</span>
+          {work.note && <span>{t(work.note).toUpperCase()}</span>}
           <a href={postUrl(work.id)} target="_blank" rel="noreferrer" className="link">
-            MIRALO EN INSTAGRAM ↗
+            {t('MIRALO EN INSTAGRAM ↗')}
           </a>
         </figcaption>
       </figure>
-      <button className="close" onClick={onClose} aria-label="Cerrar">
-        [ CERRAR ]
+      <button className="close" onClick={onClose} aria-label={t('Cerrar')}>
+        {t('[ CERRAR ]')}
       </button>
     </div>
   )
@@ -386,9 +401,23 @@ function useNavTheme() {
 export default function App() {
   const [selected, setSelected] = useState<Work | null>(null)
   const navRef = useNavTheme()
+  const [lang, setLang] = useState<Lang>(initialLang)
+  const busy = useRef(false)
+  const t = (text: string) => tr(lang, text)
+
+  useEffect(() => {
+    localStorage.setItem('lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+
+  const switchLang = (next: Lang) => {
+    if (next === lang || busy.current) return
+    busy.current = true
+    brailleTransition(() => flushSync(() => setLang(next))).finally(() => (busy.current = false))
+  }
 
   return (
-    <>
+    <LangContext.Provider value={lang}>
       <InkFilter />
 
       <header ref={navRef} className="nav on-light">
@@ -396,22 +425,43 @@ export default function App() {
           <img src={signature} alt="El Artgentino" className="nav-signature" />
         </a>
         <nav>
-          <a href="#proyectos">[ PROYECTOS ]</a>
-          <a href="#obra">[ OBRA ]</a>
-          <a href="#sobre">[ SOBRE MÍ ]</a>
+          <a href="#proyectos">{t('[ PROYECTOS ]')}</a>
+          <a href="#obra">{t('[ OBRA ]')}</a>
+          <a href="#sobre">{t('[ SOBRE MÍ ]')}</a>
         </nav>
-        <a href="#contacto" className="link nav-cta">
-          ESCRIBIME ↗
-        </a>
+        <div className="nav-cta">
+          <a href="#contacto" className="link">
+            {t('ESCRIBIME ↗')}
+          </a>
+          <span className="lang-switch" role="group" aria-label={t('Cambiar idioma')}>
+            {(['es', 'en'] as const).map((l, i) => (
+              <span key={l}>
+                {i > 0 && ' · '}
+                <a
+                  href={`?lang=${l}`}
+                  lang={l}
+                  className={l === lang ? 'active' : undefined}
+                  aria-current={l === lang ? 'true' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    switchLang(l)
+                  }}
+                >
+                  {l.toUpperCase()}
+                </a>
+              </span>
+            ))}
+          </span>
+        </div>
       </header>
 
       <section id="top" className="cover klein">
-        <span className="corner tl">CREATIVIDAD y ARTE AUDIOVISUAL</span>
-        <span className="corner tr">/ DIRECCIÓN DE ARTE<br />/ AUDIOVISUAL<br />/ COLLAGE · PINTURA</span>
+        <span className="corner tl">{t('CREATIVIDAD y ARTE AUDIOVISUAL')}</span>
+        <span className="corner tr">{t('/ DIRECCIÓN DE ARTE')}<br />/ AUDIOVISUAL<br />{t('/ COLLAGE · PINTURA')}</span>
         <img src={signature} alt="El Artgentino" className="cover-signature" />
-        <span className="corner bl">BASADO<br />EN PARÍS</span>
+        <span className="corner bl">{t('BASADO')}<br />{t('EN PARÍS')}</span>
         <Flower className="flower cover-flower" />
-        <span className="corner br">BAJÁ ↓</span>
+        <span className="corner br">{t('BAJÁ ↓')}</span>
       </section>
 
       <FallingStatement />
@@ -442,7 +492,7 @@ export default function App() {
           ))}
         </div>
         <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="link more">
-          MIRÁ MÁS OBRA EN INSTAGRAM ↗
+          {t('MIRÁ MÁS OBRA EN INSTAGRAM ↗')}
         </a>
       </section>
 
@@ -450,24 +500,25 @@ export default function App() {
         <SectionHead index={4} label="SOBRE MÍ" code="ART/4" />
         <div className="about-grid">
           <Reveal className="about-portrait">
-            <img src={projectImage('portrait1')} alt="Matías Varela, el Artgentino" />
+            <img src={projectImage('portrait1')} alt={t('Matías Varela, el Artgentino')} />
             <p>
-              ¡HOLA!
+              {t('¡HOLA!')}
               <br />
-              SOY MATÍAS VARELA
+              {t('SOY MATÍAS VARELA')}
             </p>
           </Reveal>
           {/* Draft bio based on his CV and public profiles; to be reviewed by the artist. */}
           <Reveal className="about-text">
-            <p className="muted">MI TRABAJO</p>
+            <p className="muted">{t('MI TRABAJO')}</p>
             <p>
-              TRABAJO ENTRE EL ARTE Y LO AUDIOVISUAL: DIRIJO CORTOS, VIDEOCLIPS Y VIDEOARTE,
-              HAGO DIRECCIÓN DE ARTE Y CONCEPTUALIZACIÓN, COLLAGE, PINTURA E INSTALACIONES.
+              {t(
+                'TRABAJO ENTRE EL ARTE Y LO AUDIOVISUAL: DIRIJO CORTOS, VIDEOCLIPS Y VIDEOARTE, HAGO DIRECCIÓN DE ARTE Y CONCEPTUALIZACIÓN, COLLAGE, PINTURA E INSTALACIONES.',
+              )}
             </p>
-            <p className="muted">LO QUE ESCRIBO</p>
-            <p>CUENTOS, FRASES, RECUERDOS DE SEGUNDA MANO.</p>
-            <p className="muted">DÓNDE</p>
-            <p>BARCELONA. GRANADA, DONDE LORCA ME ATRABESÓ EL ALMA. HOY, PARÍS.</p>
+            <p className="muted">{t('LO QUE ESCRIBO')}</p>
+            <p>{t('CUENTOS, FRASES, RECUERDOS DE SEGUNDA MANO.')}</p>
+            <p className="muted">{t('DÓNDE')}</p>
+            <p>{t('BARCELONA. GRANADA, DONDE LORCA ME ATRABESÓ EL ALMA. HOY, PARÍS.')}</p>
           </Reveal>
         </div>
       </section>
@@ -480,7 +531,7 @@ export default function App() {
               <li key={r.name}>
                 <span className="muted">{pad(i + 1)}</span>
                 <span className="rec-name">{r.name.toUpperCase()}</span>
-                <span className="muted">{r.detail.toUpperCase()}</span>
+                <span className="muted">{t(r.detail).toUpperCase()}</span>
               </li>
             ))}
           </ul>
@@ -490,9 +541,9 @@ export default function App() {
       <footer id="contacto" className="light footer">
         <div className="footer-top">
           <div className="footer-nav">
-            <a href="#proyectos">PROYECTOS</a>
-            <a href="#obra">OBRA</a>
-            <a href="#sobre">SOBRE MÍ</a>
+            <a href="#proyectos">{t('PROYECTOS')}</a>
+            <a href="#obra">{t('OBRA')}</a>
+            <a href="#sobre">{t('SOBRE MÍ')}</a>
           </div>
           <div className="footer-contact">
             <a href={`mailto:${EMAIL}`} className="email">
@@ -507,11 +558,11 @@ export default function App() {
         <div className="footer-bottom">
           <ParisClock />
           <Flower className="flower footer-flower" />
-          <span>© 2026 EL ARTGENTINO. TODAS LAS OBRAS SON DEL ARTISTA.</span>
+          <span>{t('© 2026 EL ARTGENTINO. TODAS LAS OBRAS SON DEL ARTISTA.')}</span>
         </div>
       </footer>
 
       {selected && <Lightbox work={selected} onClose={() => setSelected(null)} />}
-    </>
+    </LangContext.Provider>
   )
 }

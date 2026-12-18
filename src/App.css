@@ -605,3 +605,19 @@ footer {
     width: 100%;
   }
 }
+
+/* ---------- language switch ---------- */
+.nav-cta {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem;
+}
+.lang-switch a {
+  padding-bottom: 2px;
+}
+.lang-switch a.active {
+  border-bottom: 1px solid currentColor;
+}
+.lang-switch a:not(.active) {
+  opacity: 0.6;
+}

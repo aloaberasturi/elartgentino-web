@@ -53,3 +53,7 @@ h3,
 ul {
   margin: 0;
 }
+
+body.on-statement {
+  background: var(--dark);
+}
