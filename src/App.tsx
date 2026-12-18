@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { imageFor, postUrl, works, type Work } from './works'
 import { projectImage, projects } from './projects'
 import signature from './assets/signature.png'
@@ -7,10 +7,51 @@ import './App.css'
 const INSTAGRAM = 'https://www.instagram.com/elartgentino/'
 const EMAIL = 'elartgentino@gmail.com'
 
+const recognitions = [
+  { name: 'Festival K-Lidoscopi 2023', detail: 'Piscinas de cielo · Secció Perspectiva' },
+  { name: 'Notodofilmfest', detail: 'Huejazz · Finalista' },
+  { name: 'Mitonkia Festival', detail: 'Piscinas de cielo · Wanted · Selección oficial' },
+  { name: 'Isabel Coixet', detail: 'Silencio, se come · Tres Adioses' },
+  { name: 'Granada CF × adidas', detail: 'Prêt-a-Poet · Obra en camiseta' },
+  { name: 'Agustín Donati', detail: 'Un lenguaje nuevo · Videoclip' },
+]
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
 // Deterministic pseudo-random in [-1, 1] so the "hand" is stable between renders.
 const wobble = (seed: number) => {
   const x = Math.sin(seed * 12.9898) * 43758.5453
   return (x - Math.floor(x)) * 2 - 1
+}
+
+/** Adds `.in` once the element scrolls into view (CSS handles the animation). */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          el.classList.add('in')
+          io.disconnect()
+        }
+      },
+      { threshold: 0.15 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return ref
+}
+
+function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useReveal<HTMLDivElement>()
+  return (
+    <div ref={ref} className={`reveal ${className}`}>
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -26,11 +67,10 @@ function Brush({ text, seed = 1, className = '' }: { text: string; seed?: number
           '--rot': `${r(1) * 6}deg`,
           '--y': `${r(2) * 0.06}em`,
           '--s': `${1 + r(3) * 0.12}`,
+          '--d': `${i * 35}ms`,
         } as CSSProperties
         return ch === ' ' ? (
-          <span key={i} className="space" aria-hidden="true">
-            {' '}
-          </span>
+          ' '
         ) : (
           <span key={i} style={style} aria-hidden="true">
             {ch}
@@ -51,7 +91,7 @@ function Flower({ className }: { className?: string }) {
         ))}
         <circle cx="50" cy="50" r="22" />
       </g>
-      <g fill="none" stroke="var(--paper)" strokeWidth="3.5" strokeLinecap="round">
+      <g fill="none" stroke="var(--face, #fff)" strokeWidth="3.5" strokeLinecap="round">
         <path d="M41 46 v2 M59 46 v2" />
         <path d="M40 56 q10 9 20 0" />
       </g>
@@ -71,6 +111,78 @@ function InkFilter() {
   )
 }
 
+function SectionHead({ index, label, code }: { index: number; label: string; code: string }) {
+  return (
+    <div className="section-head">
+      <span className="index">
+        {index}/5
+      </span>
+      <span>{label}</span>
+      <span className="code">{code}</span>
+    </div>
+  )
+}
+
+function ParisClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const time = now.toLocaleTimeString('es-ES', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })
+  return <span>PARÍS, FRANCIA: (GMT+1) {time}</span>
+}
+
+function ProjectSlider() {
+  const [i, setI] = useState(0)
+  const n = projects.length
+  const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n])
+  const p = projects[i]
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.lightbox')) return
+      if (e.key === 'ArrowRight') go(1)
+      if (e.key === 'ArrowLeft') go(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go])
+
+  return (
+    <div className="slider">
+      <div className="slide-frame">
+        <img key={p.image} src={projectImage(p.image)} alt={p.title} className="slide-img" />
+      </div>
+      <div className="slide-bar">
+        <button onClick={() => go(-1)} aria-label="Proyecto anterior">
+          [ ← ]
+        </button>
+        <span className="counter">
+          {pad(i + 1)}/{pad(n)}
+        </span>
+        <button onClick={() => go(1)} aria-label="Proyecto siguiente">
+          [ → ]
+        </button>
+      </div>
+      <div className="slide-caption" key={p.title}>
+        <div>
+          <h3>
+            <Brush text={p.title.toUpperCase()} seed={i + 20} />
+          </h3>
+          {p.subtitle && <p>{p.subtitle.toUpperCase()}</p>}
+          {p.award && <p className="muted">{p.award.toUpperCase()}</p>}
+        </div>
+        <div className="roles">
+          {p.roles.map((r) => (
+            <p key={r}>{r.toUpperCase()}</p>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
 
@@ -86,16 +198,16 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
       <figure onClick={(e) => e.stopPropagation()}>
         <img src={imageFor(work.id)} alt={work.title} />
         <figcaption>
-          <span>{work.title}</span>
-          <span>{formatDate(work.date)}</span>
-          {work.note && <span>{work.note}</span>}
-          <a href={postUrl(work.id)} target="_blank" rel="noreferrer">
-            ver en instagram →
+          <span>{work.title.toUpperCase()}</span>
+          <span className="muted">{formatDate(work.date).toUpperCase()}</span>
+          {work.note && <span>{work.note.toUpperCase()}</span>}
+          <a href={postUrl(work.id)} target="_blank" rel="noreferrer" className="link">
+            VER EN INSTAGRAM ↗
           </a>
         </figcaption>
       </figure>
       <button className="close" onClick={onClose} aria-label="Cerrar">
-        cerrar ×
+        [ CERRAR ]
       </button>
     </div>
   )
@@ -103,6 +215,7 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
 
 export default function App() {
   const [selected, setSelected] = useState<Work | null>(null)
+  const statement = useReveal<HTMLHeadingElement>()
 
   return (
     <>
@@ -113,110 +226,128 @@ export default function App() {
           <img src={signature} alt="El Artgentino" className="nav-signature" />
         </a>
         <nav>
-          <a href="#proyectos">proyectos</a>
-          <a href="#obra">obra</a>
-          <a href="#sobre">sobre mí</a>
-          <a href="#contacto">contacto</a>
+          <a href="#proyectos">[ PROYECTOS ]</a>
+          <a href="#obra">[ OBRA ]</a>
+          <a href="#sobre">[ SOBRE MÍ ]</a>
         </nav>
+        <a href="#contacto" className="link nav-cta">
+          ESCRÍBEME ↗
+        </a>
       </header>
 
-      <section id="top" className="cover">
+      <section id="top" className="cover light">
+        <span className="corner tl">CREATIVIDAD y ARTE AUDIOVISUAL</span>
+        <span className="corner tr">/ DIRECCIÓN DE ARTE<br />/ AUDIOVISUAL<br />/ COLLAGE · PINTURA</span>
         <img src={signature} alt="El Artgentino" className="cover-signature" />
-        <p className="cover-tag">CREATIVIDAD y ARTE AUDIOVISUAL</p>
+        <span className="corner bl">BASADO<br />EN PARÍS</span>
         <Flower className="flower cover-flower" />
+        <span className="corner br">DESLIZA ↓</span>
       </section>
 
-      <section className="concept">
-        <h1 className="concept-text">
+      <section className="dark statement-wrap">
+        <SectionHead index={1} label="PARA MÍ" code="ART/1" />
+        <h1 ref={statement} className="statement reveal-letters">
           <Brush text="NO HAGAS" seed={2} />
-          <Brush text="COSAS QUE" seed={3} className="small" />
-          <Brush text="ESTÉN" seed={4} className="big" />
-          <Brush text="DE MODA" seed={5} />
+          <Brush text="COSAS QUE" seed={3} className="gray" />
+          <Brush text="ESTÉN" seed={4} className="gray" />
+          <Brush text="DE MODA." seed={5} />
         </h1>
       </section>
 
-      <section id="proyectos">
-        <h2>
-          <Brush text="PROYECTOS" seed={6} />
-        </h2>
-        {projects.map((p) => (
-          <article key={p.image} className="project">
-            <img src={projectImage(p.image)} alt={p.title} loading="lazy" />
-            <div className="project-caption">
-              <div>
-                <p>{p.title.toUpperCase()}</p>
-                {p.subtitle && <p>{p.subtitle.toUpperCase()}</p>}
-                {p.award && <p className="award">{p.award}</p>}
-              </div>
-              <div className="roles">
-                {p.roles.map((r) => (
-                  <p key={r}>{r.toUpperCase()}</p>
-                ))}
-              </div>
-            </div>
-          </article>
-        ))}
+      <section id="proyectos" className="dark">
+        <SectionHead index={2} label="PROYECTOS" code="ART/2" />
+        <Reveal>
+          <ProjectSlider />
+        </Reveal>
       </section>
 
-      <section id="obra">
-        <h2>
-          <Brush text="OBRA" seed={7} />
-        </h2>
-        <div className="mosaic">
-          {works.map((w) => (
-            <button key={w.id} className="tile" onClick={() => setSelected(w)}>
-              <img src={imageFor(w.id)} alt={w.title} loading="lazy" />
-              <span className="tile-caption">{w.title.toUpperCase()}</span>
-            </button>
+      <section id="obra" className="light">
+        <SectionHead index={3} label="OBRA" code="ART/3" />
+        <div className="works">
+          {works.map((w, i) => (
+            <Reveal key={w.id}>
+              <button className="work" onClick={() => setSelected(w)}>
+                <span className="work-img">
+                  <img src={imageFor(w.id)} alt={w.title} loading="lazy" />
+                </span>
+                <span className="work-meta">
+                  <span>{pad(i + 1)}</span>
+                  <span>{w.title.toUpperCase()}</span>
+                  <span className="muted">{w.date.slice(0, 4)}</span>
+                </span>
+              </button>
+            </Reveal>
           ))}
         </div>
-        <p className="more">
-          <a href={INSTAGRAM} target="_blank" rel="noreferrer">
-            + obra en instagram: elartgentino
-          </a>
-        </p>
+        <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="link more">
+          MÁS OBRA EN INSTAGRAM ↗
+        </a>
       </section>
 
-      <section id="sobre" className="about">
-        <div className="portraits">
-          {[0, 1, 2].map((k) => (
-            <img key={k} src={projectImage(`portrait${k}`)} alt="" loading="lazy" />
-          ))}
-        </div>
-        <div className="about-text">
-          <h2>
-            <Brush text="SOBRE MÍ" seed={8} />
-          </h2>
+      <section id="sobre" className="dark about">
+        <SectionHead index={4} label="SOBRE MÍ" code="ART/4" />
+        <div className="about-grid">
+          <Reveal className="about-portrait">
+            <img src={projectImage('portrait1')} alt="Matías Varela, el Artgentino" />
+            <p>
+              ¡HOLA!
+              <br />
+              SOY MATÍAS VARELA
+            </p>
+          </Reveal>
           {/* Draft bio based on his CV and public profiles; to be reviewed by the artist. */}
-          <p>
-            Soy Matías Varela, argentino. Firmo como el Artgentino.
-          </p>
-          <p>
-            Trabajo entre el arte y lo audiovisual: dirijo cortos, videoclips y videoarte,
-            hago dirección de arte y conceptualización, collage, pintura e instalaciones. Y
-            escribo: cuentos, frases, recuerdos de segunda mano.
-          </p>
-          <p>
-            Viví en Barcelona y en Granada, donde Lorca me atraBesó el alma. Hoy, París.
-          </p>
+          <Reveal className="about-text">
+            <p className="muted">MI TRABAJO</p>
+            <p>
+              TRABAJO ENTRE EL ARTE Y LO AUDIOVISUAL: DIRIJO CORTOS, VIDEOCLIPS Y VIDEOARTE,
+              HAGO DIRECCIÓN DE ARTE Y CONCEPTUALIZACIÓN, COLLAGE, PINTURA E INSTALACIONES.
+            </p>
+            <p className="muted">LO QUE ESCRIBO</p>
+            <p>CUENTOS, FRASES, RECUERDOS DE SEGUNDA MANO.</p>
+            <p className="muted">DÓNDE</p>
+            <p>BARCELONA. GRANADA, DONDE LORCA ME ATRABESÓ EL ALMA. HOY, PARÍS.</p>
+          </Reveal>
         </div>
       </section>
 
-      <section id="contacto" className="contact">
-        <img src={signature} alt="El Artgentino" className="contact-signature" />
-        <div className="contact-lines">
-          <p>
-            instagram:{' '}
-            <a href={INSTAGRAM} target="_blank" rel="noreferrer">
-              elartgentino
-            </a>
-          </p>
-          <p>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          </p>
-        </div>
-        <Flower className="flower contact-flower" />
+      <section className="light recognitions">
+        <SectionHead index={5} label="FESTIVALES Y COLABORACIONES" code="ART/5" />
+        <Reveal>
+          <ul>
+            {recognitions.map((r, i) => (
+              <li key={r.name}>
+                <span className="muted">{pad(i + 1)}</span>
+                <span className="rec-name">{r.name.toUpperCase()}</span>
+                <span className="muted">{r.detail.toUpperCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
+
+      <footer id="contacto" className="light footer">
+        <div className="footer-top">
+          <div className="footer-nav">
+            <a href="#proyectos">PROYECTOS</a>
+            <a href="#obra">OBRA</a>
+            <a href="#sobre">SOBRE MÍ</a>
+          </div>
+          <div className="footer-contact">
+            <a href={`mailto:${EMAIL}`} className="email">
+              {EMAIL}
+            </a>
+            <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="link">
+              INSTAGRAM ↗
+            </a>
+          </div>
+        </div>
+        <img src={signature} alt="El Artgentino" className="footer-signature" />
+        <div className="footer-bottom">
+          <ParisClock />
+          <Flower className="flower footer-flower" />
+          <span>© 2026 EL ARTGENTINO. TODAS LAS OBRAS SON DEL ARTISTA.</span>
+        </div>
+      </footer>
 
       {selected && <Lightbox work={selected} onClose={() => setSelected(null)} />}
     </>
