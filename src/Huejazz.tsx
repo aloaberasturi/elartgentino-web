@@ -54,6 +54,7 @@ const T = {
   es: {
     hint: 'TOCÁ AL PADRE, AL HIJO Y AL SOMBRERO',
     tagG: '[ TOCÁ ]',
+    credits: 'SONIDO: BANDA SONORA DEL CORTO · PASOS Y PANDERETA, DOMINIO PÚBLICO (WIKIMEDIA COMMONS) · APLAUSOS:',
     tagP: '[ PANDERETA ]',
     tagH: '[ UNA MONEDA ]',
     sound: 'SONIDO',
@@ -67,6 +68,7 @@ const T = {
   en: {
     hint: 'TAP THE FATHER, THE SON AND THE HAT',
     tagG: '[ PLAY ]',
+    credits: 'SOUND: THE FILM\'S SOUNDTRACK · FOOTSTEPS AND TAMBOURINE, PUBLIC DOMAIN (WIKIMEDIA COMMONS) · APPLAUSE:',
     tagP: '[ TAMBOURINE ]',
     tagH: '[ A COIN ]',
     sound: 'SOUND',
@@ -421,6 +423,13 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
           </button>
         </span>
       </div>
+      <p className="hz-credits">
+        {t.credits}{' '}
+        <a href="https://commons.wikimedia.org/wiki/File:Applause.ogg" target="_blank" rel="noreferrer">
+          Applause.ogg
+        </a>{' '}
+        (Sven Manguard, CC BY-SA 3.0)
+      </p>
     </div>
   )
 }

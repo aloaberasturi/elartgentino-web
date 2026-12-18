@@ -308,3 +308,10 @@
     animation: none;
   }
 }
+
+.hz-credits {
+  margin-top: 0.6rem;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  opacity: 0.45;
+}
