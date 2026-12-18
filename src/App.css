@@ -207,29 +207,49 @@ footer {
   will-change: transform, opacity;
   transition: color 0.6s;
 }
-/* Brush accent added to the hidden word "AMÁ". */
+/* Brush accent added to the hidden word "AMÁ"; it falls onto the last A. */
+.statement {
+  position: relative;
+}
 .hidden-accent {
   position: absolute;
-  left: 48%;
-  top: -0.46em;
   width: 0.14em;
   height: 0.4em;
+  margin-left: -0.07em;
   border-radius: 45% 55% 40% 60%;
-  filter: url(#ink);
   background: var(--red);
+  filter: url(#ink);
   opacity: 0;
-  transform: translateY(-40vh) rotate(32deg);
-  transition:
-    opacity 0.3s ease,
-    transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
   pointer-events: none;
 }
 .statement.ama .hidden-accent {
-  opacity: 1;
-  transform: rotate(32deg);
+  animation: accent-drop 1.3s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes accent-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70vh) rotate(-40deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(0) rotate(32deg);
+    animation-timing-function: ease-out;
+  }
+  88% {
+    transform: translateY(-0.12em) rotate(28deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(32deg);
+  }
 }
 .statement.ama .stay {
   color: var(--red);
+  /* Turn red as the accent lands. */
+  transition: color 0.5s ease 1s;
 }
 .statement {
   display: flex;

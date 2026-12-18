@@ -164,7 +164,7 @@ function FallingStatement() {
     const accent = document.createElement('i')
     accent.className = 'hidden-accent'
     accent.setAttribute('aria-hidden', 'true')
-    letters[ACCENT_ON]?.el.appendChild(accent)
+    h1.appendChild(accent)
     for (const l of letters) if (l.stays) l.el.classList.add('stay')
 
     let frame = 0
@@ -184,7 +184,16 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      h1.classList.toggle('ama', p > 0.72)
+      const ama = p > 0.72
+      if (ama && !h1.classList.contains('ama')) {
+        // Park the accent right above the last A (it lives outside the letter so the
+        // ink filter does not clip it while it falls).
+        const a = letters[ACCENT_ON].el.getBoundingClientRect()
+        const box = h1.getBoundingClientRect()
+        accent.style.left = `${a.left - box.left + a.width * 0.6}px`
+        accent.style.top = `${a.top - box.top - a.height * 0.42}px`
+      }
+      h1.classList.toggle('ama', ama)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
