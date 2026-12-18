@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.18,
+        outDelay: Math.abs(r(3)) * 0.14,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -168,14 +168,18 @@ function FallingStatement() {
     for (const l of letters) if (l.stays) l.el.classList.add('stay')
 
     let frame = 0
+    let p = -1
     const update = () => {
       frame = 0
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
-      const p = clamp01((window.innerHeight - rect.top) / rect.height)
-            for (const l of letters) {
+      const target = clamp01((window.innerHeight - rect.top) / rect.height)
+      // Inertia: ease towards the scroll position instead of jumping to it.
+      p = p < 0 ? target : p + (target - p) * 0.08
+      if (Math.abs(target - p) > 0.0005) frame = requestAnimationFrame(update)
+      for (const l of letters) {
         const tin = clamp01((p - 0.03 - l.delay) / 0.2)
-        const tout = l.stays ? 0 : clamp01((p - 0.3 - l.outDelay) / 0.3)
+        const tout = l.stays ? 0 : clamp01((p - 0.28 - l.outDelay) / 0.24)
         const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
@@ -184,7 +188,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      const ama = p > 0.72
+      const ama = p > 0.64
       if (ama && !h1.classList.contains('ama')) {
         // Park the accent right above the last A (it lives outside the letter so the
         // ink filter does not clip it while it falls).
@@ -220,7 +224,6 @@ function FallingStatement() {
           <Brush text="DE MODA." seed={5} />
         </h1>
       </div>
-      <div className="ama-snap" aria-hidden="true" />
     </section>
   )
 }

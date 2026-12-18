@@ -191,15 +191,6 @@ footer {
   height: 520vh;
   padding: 0;
 }
-/* Scroll stop where the accent lands (p ≈ 0.8), so a fast flick still pauses on "AMÁ". */
-.ama-snap {
-  position: absolute;
-  left: 0;
-  top: calc(80% - 100vh);
-  height: 1px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
 @media (max-width: 900px) {
   .statement-wrap {
     height: 440vh;
