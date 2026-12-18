@@ -11,6 +11,8 @@ import heart from './assets/huejazz/heart.webp'
 import tambourine from './assets/huejazz/tambourine.m4a'
 // Public-domain footsteps with reverb ("Church, people walking", stephan, Wikimedia Commons).
 import steps from './assets/huejazz/steps.m4a'
+// "Applause.ogg" (Sven Manguard, from a Cavalleria rusticana recording), Wikimedia Commons, CC BY-SA 3.0.
+import applause from './assets/huejazz/applause.m4a'
 // The film's opening platform scene (1.5–23.5 s): jazz, the metro and the crowd's footsteps.
 import metro from './assets/huejazz/metro.m4a'
 import './Huejazz.css'
@@ -39,6 +41,7 @@ const load = (url: string) => {
 const STEPS_GAIN = 0.35
 
 const GRANDE = frames('g')
+const NOTES = frames('note')
 const PEQUE = frames('p')
 
 /** When the metro and the crowd pass in the soundtrack (seconds into metro.m4a). */
@@ -134,6 +137,7 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     if (!visible) return
     void load(tambourine)
     void load(steps)
+    void load(applause)
     const id = setInterval(() => setTick((n) => n + 1), 125)
     return () => clearInterval(id)
   }, [visible])
@@ -202,7 +206,20 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
         later(() => setFalling((f) => f.filter((x) => x !== id)), 700)
       }, CROWD_MS + 300 + i * 520)
     }
-    later(() => setPhase('end'), CROWD_MS + 3200)
+    later(() => {
+      setPhase('end')
+      // The audience finally applauds.
+      void load(applause).then((buffer) => {
+        const ctx = audioCtx!
+        void ctx.resume()
+        const src = ctx.createBufferSource()
+        src.buffer = buffer
+        const gain = ctx.createGain()
+        gain.gain.value = soundRef.current ? 0.9 : 0
+        src.connect(gain).connect(ctx.destination)
+        src.start()
+      })
+    }, CROWD_MS + 3200)
   }, [crowdPass])
 
   const startSteps = () => {
@@ -286,7 +303,7 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     for (let i = 0; i < 3; i++) {
       later(() => {
         const id = ++uid.current
-        const note = { id, x: 600 + Math.random() * 40, glyph: ['♪', '♫', '♩'][(id + i) % 3] }
+        const note = { id, x: 590 + Math.random() * 50, glyph: NOTES[(id + i) % NOTES.length] }
         setNotes((n) => [...n, note])
         later(() => setNotes((n) => n.filter((m) => m.id !== id)), 2200)
       }, i * 180)
@@ -381,9 +398,7 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
           )}
 
           {notes.map((n) => (
-            <span key={n.id} className="hz-note" style={{ left: n.x, top: 300 }}>
-              {n.glyph}
-            </span>
+            <img key={n.id} src={n.glyph} alt="" className="hz-note" style={{ left: n.x, top: 270 }} draggable={false} />
           ))}
 
           {phase === 'end' && <img src={heart} alt="" className="hz-heart" draggable={false} />}

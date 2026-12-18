@@ -214,13 +214,12 @@ footer {
 /* ---------- statement ---------- */
 .statement-wrap {
   position: relative;
-  /* --extra: temporary growth that keeps "AMÁ" pinned during a hard flick. */
-  height: calc(1500vh + var(--extra, 0px));
+  height: 1500vh;
   padding: 0;
 }
 @media (max-width: 900px) {
   .statement-wrap {
-    height: calc(1400vh + var(--extra, 0px));
+    height: 1400vh;
   }
 }
 .statement-pin {

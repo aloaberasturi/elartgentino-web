@@ -181,50 +181,15 @@ function FallingStatement() {
 
     let frame = 0
     let p = -1
-    // Keep "AMÁ" on screen for a moment even on a hard flick: instead of fighting iOS
-    // momentum, the pinned section grows while the flick runs (no jump, no flicker).
     const AMA_AT = 0.471
-    const HOLD_MS = 2300
-    let armed = true
-    let holdUntil = 0
-    let extra = 0
-    let jumping = 0
-    const setExtra = (px: number) => {
-      extra = px
-      section.style.setProperty('--extra', `${px}px`)
-    }
-    // Menu links jump across the page; they must not get caught by the hold.
-    const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest?.('a[href^="#"]')) jumping = Date.now()
-    }
     const update = () => {
       frame = 0
       const rect = section.getBoundingClientRect()
       const vh = window.innerHeight
       // Fast iOS flicks reveal the page background (unpainted tiles, toolbar): keep it dark here.
       document.body.classList.toggle('on-statement', rect.top < vh * 2 && rect.bottom > -vh)
-      // 0 when the section enters at the bottom of the viewport, 1 when it leaves
-      // (measured on the base height, so the hold extension does not rewind it).
-      const target = clamp01((vh - rect.top) / (rect.height - extra))
-      if (p < 0 && target > AMA_AT) armed = false // page restored below the statement
-      if (target < 0.2) {
-        armed = true
-        if (extra) setExtra(0)
-      } else if (armed && target > AMA_AT) {
-        armed = false
-        // Only hold while the pinned statement is on screen (not after a jump past it).
-        if (Date.now() - jumping > 2000 && rect.bottom > 0 && target < 1) {
-          holdUntil = Date.now() + HOLD_MS
-          // Afterwards, drop the unused growth below the viewport (no visible jump).
-          setTimeout(() => {
-            const r = section.getBoundingClientRect()
-            setExtra(Math.max(0, extra - Math.max(0, r.bottom - window.innerHeight * 2)))
-          }, HOLD_MS + 200)
-        }
-      }
-      // Grow only while the pin is visible, and cap it (each growth step is a relayout on iOS).
-      if (Date.now() < holdUntil && rect.bottom > 0 && rect.bottom < vh * 3 && extra < vh * 8)
-        setExtra(extra + vh * 4)
+      // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
+      const target = clamp01((vh - rect.top) / rect.height)
       // Nothing to redraw once settled (e.g. while scrolling the rest of the page).
       if (target === p) return
       // Inertia: ease towards the scroll position instead of jumping to it.
@@ -259,11 +224,9 @@ function FallingStatement() {
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
-    document.addEventListener('click', onClick)
     return () => {
       cancelAnimationFrame(frame)
       accent.remove()
-      document.removeEventListener('click', onClick)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }

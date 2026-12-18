@@ -210,10 +210,8 @@
 .hz-note {
   position: absolute;
   z-index: 7;
-  font-family: var(--brush, 'Mansalva', cursive);
-  font-size: 58px;
-  line-height: 1;
-  color: #111;
+  height: 74px;
+  width: auto;
   mix-blend-mode: multiply;
   pointer-events: none;
   animation: hz-note 2.2s steps(11) forwards;
