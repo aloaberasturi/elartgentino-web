@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Mansalva&family=Kalam:wght@300;400&family=Special+Elite&display=swap');
+
+:root {
+  --paper: #f7f4ec;
+  --ink: #141210;
+  --muted: #5d574d;
+  --red: #c4252b;
+  --blue: #1f3fbf;
+  --yellow: #f4b400;
+  --brush: 'Mansalva', 'Kalam', cursive;
+  --hand: 'Kalam', cursive;
+  --type: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--hand);
+  font-weight: 300;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Paper grain */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+img {
+  display: block;
+}
