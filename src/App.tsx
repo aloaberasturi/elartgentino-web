@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.08 + Math.abs(r(1)) * 0.02,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.16,
+        outDelay: Math.abs(r(3)) * 0.18,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -182,7 +182,7 @@ function FallingStatement() {
       else p = target
       for (const l of letters) {
         const tin = clamp01((p - 0.03 - l.delay) / 0.1)
-        const tout = l.stays ? 0 : clamp01((p - 0.36 - l.outDelay) / 0.22)
+        const tout = l.stays ? 0 : clamp01((p - 0.28 - l.outDelay) / 0.3)
         const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))

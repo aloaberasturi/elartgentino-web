@@ -11,6 +11,10 @@
   background: var(--klein);
   color: var(--light);
 }
+/* Yves Klein, IKB 191 (1962): photo of the canvas, public domain on Wikimedia Commons. */
+.cover.klein {
+  background: var(--klein) url('./assets/ikb191.jpg') center / cover;
+}
 .klein .cover-signature {
   filter: invert(1);
 }
@@ -210,12 +214,12 @@ footer {
 /* ---------- statement ---------- */
 .statement-wrap {
   position: relative;
-  height: 900vh;
+  height: 1100vh;
   padding: 0;
 }
 @media (max-width: 900px) {
   .statement-wrap {
-    height: 800vh;
+    height: 1000vh;
   }
 }
 .statement-pin {
