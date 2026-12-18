@@ -126,10 +126,14 @@ function SectionHead({ index, label, code }: { index: number; label: string; cod
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const easeOutBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
 
+/** Letters that stay standing when the rest fall: hAgas … Moda → "AMÁ". */
+const HIDDEN = new Set([3, 22, 25])
+const ACCENT_ON = 25
+
 /**
  * Scroll-scrubbed statement, like olhalazarieva.com: while the section is pinned, the
- * letters drop into place from above; scrolling further, some of them come loose and
- * tumble down out of the frame.
+ * letters drop into place from above; scrolling further, they come loose one by one and
+ * tumble out of the frame, leaving a hidden word ("AMÁ") whose accent drops in last.
  */
 function FallingStatement() {
   const wrap = useRef<HTMLElement>(null)
@@ -149,12 +153,18 @@ function FallingStatement() {
         y: el.style.getPropertyValue('--y'),
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
-        falls: r(2) > 0.25,
-        outDelay: Math.abs(r(3)) * 0.14,
+        stays: HIDDEN.has(i),
+        outDelay: Math.abs(r(3)) * 0.2,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
     })
+
+    // The phrase has no "Á": a brush accent is added to the last A at the very end.
+    const accent = document.createElement('i')
+    accent.className = 'hidden-accent'
+    accent.setAttribute('aria-hidden', 'true')
+    letters[ACCENT_ON]?.el.appendChild(accent)
 
     let frame = 0
     const update = () => {
@@ -162,16 +172,20 @@ function FallingStatement() {
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
       const p = clamp01((window.innerHeight - rect.top) / rect.height)
+      const reveal = clamp01((p - 0.86) / 0.07)
       for (const l of letters) {
-        const tin = clamp01((p - 0.06 - l.delay) / 0.2)
-        const tout = l.falls ? clamp01((p - 0.6 - l.outDelay) / 0.24) : 0
+        const tin = clamp01((p - 0.04 - l.delay) / 0.24)
+        const tout = l.stays ? 0 : clamp01((p - 0.46 - l.outDelay) / 0.22)
         const y = (1 - easeOutBack(tin)) * -110 + tout * tout * 130
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
         l.el.style.transform =
           `translate(${tout * l.drift}vw, calc(${y}vh + ${l.y})) ` +
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
+        if (l.stays) l.el.style.color = reveal > 0.5 ? 'var(--red)' : ''
       }
+      accent.style.opacity = String(reveal)
+      accent.style.transform = `translateY(${(1 - easeOutBack(reveal)) * -60}vh) rotate(32deg)`
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -181,6 +195,7 @@ function FallingStatement() {
     window.addEventListener('resize', onScroll)
     return () => {
       cancelAnimationFrame(frame)
+      accent.remove()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
@@ -189,7 +204,7 @@ function FallingStatement() {
   return (
     <section ref={wrap} className="dark statement-wrap">
       <div className="statement-pin">
-        <SectionHead index={1} label="PARA MÍ" code="ART/1" />
+        <SectionHead index={1} label="MANIFIESTO" code="ART/1" />
         <h1 ref={title} className="statement">
           <Brush text="NO HAGAS" seed={2} />
           <Brush text="COSAS QUE" seed={3} className="gray" />

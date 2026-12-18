@@ -162,7 +162,7 @@ footer {
 
 /* ---------- statement ---------- */
 .statement-wrap {
-  height: 320vh;
+  height: 480vh;
   padding: 0;
 }
 .statement-pin {
@@ -173,7 +173,22 @@ footer {
   padding: clamp(5rem, 10vw, 7rem) clamp(1.2rem, 3.5vw, 4rem) 0;
 }
 .statement .brush span {
+  position: relative;
   will-change: transform, opacity;
+  transition: color 0.6s;
+}
+/* Brush accent added to the hidden word "AMÁ". */
+.hidden-accent {
+  position: absolute;
+  left: 48%;
+  top: -0.46em;
+  width: 0.14em;
+  height: 0.4em;
+  border-radius: 45% 55% 40% 60%;
+  filter: url(#ink);
+  background: var(--red);
+  opacity: 0;
+  pointer-events: none;
 }
 .statement {
   display: flex;
