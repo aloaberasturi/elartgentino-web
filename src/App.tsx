@@ -220,6 +220,7 @@ function FallingStatement() {
           <Brush text="DE MODA." seed={5} />
         </h1>
       </div>
+      <div className="ama-snap" aria-hidden="true" />
     </section>
   )
 }
