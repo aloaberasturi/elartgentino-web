@@ -169,11 +169,42 @@ function FallingStatement() {
 
     let frame = 0
     let p = -1
+    // Hold on "AMÁ" once per descent so even a hard flick lets the accent land.
+    const AMA_AT = 0.471
+    const HOLD_AT = 0.5
+    const HOLD_MS = 2300
+    let armed = true
+    let lockY = -1
+    let jumping = 0
+    const scrollTo = (y: number) => window.scrollTo({ top: y, behavior: 'instant' })
+    const hold = () => {
+      lockY = section.offsetTop - window.innerHeight + HOLD_AT * section.offsetHeight
+      document.documentElement.style.overflow = 'hidden'
+      scrollTo(lockY)
+      setTimeout(() => {
+        lockY = -1
+        document.documentElement.style.overflow = ''
+      }, HOLD_MS)
+    }
+    // Menu links jump across the page; they must not get caught by the hold.
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('a[href^="#"]')) jumping = Date.now()
+    }
     const update = () => {
       frame = 0
+      if (lockY >= 0 && Math.abs(window.scrollY - lockY) > 1) scrollTo(lockY)
       const rect = section.getBoundingClientRect()
       // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
       const target = clamp01((window.innerHeight - rect.top) / rect.height)
+      if (p < 0 && target > AMA_AT) armed = false // page restored below the statement
+      if (target < 0.3) armed = true
+      else if (armed && target > AMA_AT) {
+        armed = false
+        if (Date.now() - jumping > 2000) {
+          hold()
+          return update()
+        }
+      }
       // Nothing to redraw once settled (e.g. while scrolling the rest of the page).
       if (target === p) return
       // Inertia: ease towards the scroll position instead of jumping to it.
@@ -191,7 +222,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      const ama = p > 0.471
+      const ama = p > AMA_AT
       if (ama && !h1.classList.contains('ama')) {
         // Park the accent right above the last A (it lives outside the letter so the
         // ink filter does not clip it while it falls).
@@ -208,9 +239,12 @@ function FallingStatement() {
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    document.addEventListener('click', onClick)
     return () => {
       cancelAnimationFrame(frame)
       accent.remove()
+      document.removeEventListener('click', onClick)
+      document.documentElement.style.overflow = ''
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
