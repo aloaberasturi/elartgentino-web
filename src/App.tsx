@@ -152,9 +152,9 @@ function FallingStatement() {
         base: el.style.getPropertyValue('--rot'),
         y: el.style.getPropertyValue('--y'),
         s: el.style.getPropertyValue('--s'),
-        delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
+        delay: (i / 30) * 0.08 + Math.abs(r(1)) * 0.02,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.2,
+        outDelay: Math.abs(r(3)) * 0.16,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -181,8 +181,8 @@ function FallingStatement() {
       if (Math.abs(target - p) > 0.0005) frame = requestAnimationFrame(update)
       else p = target
       for (const l of letters) {
-        const tin = clamp01((p - 0.03 - l.delay) / 0.2)
-        const tout = l.stays ? 0 : clamp01((p - 0.2 - l.outDelay) / 0.32)
+        const tin = clamp01((p - 0.03 - l.delay) / 0.1)
+        const tout = l.stays ? 0 : clamp01((p - 0.36 - l.outDelay) / 0.22)
         const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
@@ -191,7 +191,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      const ama = p > 0.6
+      const ama = p > 0.66
       if (ama && !h1.classList.contains('ama')) {
         // Park the accent right above the last A (it lives outside the letter so the
         // ink filter does not clip it while it falls).
@@ -332,14 +332,16 @@ function useNavTheme() {
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue
-          const dark = e.target.classList.contains('dark')
+          const klein = e.target.classList.contains('klein')
+          const dark = klein || e.target.classList.contains('dark')
           nav.classList.toggle('on-dark', dark)
+          nav.classList.toggle('on-klein', klein)
           nav.classList.toggle('on-light', !dark)
         }
       },
       { rootMargin: `-30px 0px -${window.innerHeight - 31}px 0px` },
     )
-    document.querySelectorAll('.light, .dark').forEach((el) => observer.observe(el))
+    document.querySelectorAll('.light, .dark, .klein').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
   return ref
@@ -367,7 +369,7 @@ export default function App() {
         </a>
       </header>
 
-      <section id="top" className="cover light">
+      <section id="top" className="cover klein">
         <span className="corner tl">CREATIVIDAD y ARTE AUDIOVISUAL</span>
         <span className="corner tr">/ DIRECCIÓN DE ARTE<br />/ AUDIOVISUAL<br />/ COLLAGE · PINTURA</span>
         <img src={signature} alt="El Artgentino" className="cover-signature" />

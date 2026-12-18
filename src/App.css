@@ -7,6 +7,16 @@
   background: var(--dark);
   color: var(--light);
 }
+.klein {
+  background: var(--klein);
+  color: var(--light);
+}
+.klein .cover-signature {
+  filter: invert(1);
+}
+.klein .cover-flower {
+  color: var(--light);
+}
 .muted {
   color: var(--gray);
 }
@@ -119,6 +129,18 @@ footer {
 }
 .nav.on-dark {
   background: rgba(17, 17, 17, 0.92);
+}
+/* Red vibrates on Klein blue, so links stay white there. */
+.nav.on-klein {
+  background: transparent;
+}
+.nav.on-klein a,
+.klein a {
+  color: var(--light);
+}
+.nav.on-klein a:hover,
+.klein a:hover {
+  color: var(--red);
 }
 .nav.on-dark .nav-signature {
   filter: invert(1);
