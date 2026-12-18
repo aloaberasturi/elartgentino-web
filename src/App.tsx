@@ -182,6 +182,43 @@ function FallingStatement() {
     let frame = 0
     let p = -1
     const AMA_AT = 0.471
+    // Bounce back to "AMÁ" when a fast flick overshoots it (once per descent): instead of
+    // fighting the momentum, wait until the scroll stops and glide back.
+    const BOUNCE_TO = 0.55
+    let bounced = false
+    let overshot = false
+    let lastY = window.scrollY
+    let lastT = performance.now()
+    let idle = 0
+    let jumping = -Infinity
+    // Menu links jump across the page; they must not bounce.
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('a[href^="#"]')) jumping = performance.now()
+    }
+    const bounceY = () => section.offsetTop - window.innerHeight + BOUNCE_TO * section.offsetHeight
+    const onIdle = () => {
+      const y = window.scrollY
+      const over = y - bounceY()
+      // Not when the flick carried the visitor far beyond the statement.
+      if (overshot && !bounced && over > 0 && over < section.offsetHeight * (1 - BOUNCE_TO) + window.innerHeight) {
+        bounced = true
+        window.scrollTo({ top: bounceY(), behavior: 'smooth' })
+      }
+      overshot = false
+    }
+    const track = () => {
+      const now = performance.now()
+      const y = window.scrollY
+      const v = (y - lastY) / Math.max(1, now - lastT)
+      const rect = section.getBoundingClientRect()
+      const target = (window.innerHeight - rect.top) / rect.height
+      if (target < 0.3) bounced = false
+      if (!bounced && v > 1.5 && target > BOUNCE_TO && now - jumping > 4000) overshot = true
+      lastY = y
+      lastT = now
+      clearTimeout(idle)
+      idle = window.setTimeout(onIdle, 200)
+    }
     const update = () => {
       frame = 0
       const rect = section.getBoundingClientRect()
@@ -219,14 +256,18 @@ function FallingStatement() {
       h1.classList.toggle('ama', ama)
     }
     const onScroll = () => {
+      track()
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    document.addEventListener('click', onClick)
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(idle)
       accent.remove()
+      document.removeEventListener('click', onClick)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
