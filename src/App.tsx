@@ -169,22 +169,17 @@ function FallingStatement() {
 
     let frame = 0
     let p = -1
-    // Hold on "AMÁ" once per descent so even a hard flick lets the accent land.
+    // Keep "AMÁ" on screen for a moment even on a hard flick: instead of fighting iOS
+    // momentum, the pinned section grows while the flick runs (no jump, no flicker).
     const AMA_AT = 0.471
-    const HOLD_AT = 0.5
     const HOLD_MS = 2300
     let armed = true
-    let lockY = -1
+    let holdUntil = 0
+    let extra = 0
     let jumping = 0
-    const scrollTo = (y: number) => window.scrollTo({ top: y, behavior: 'instant' })
-    const hold = () => {
-      lockY = section.offsetTop - window.innerHeight + HOLD_AT * section.offsetHeight
-      document.documentElement.style.overflow = 'hidden'
-      scrollTo(lockY)
-      setTimeout(() => {
-        lockY = -1
-        document.documentElement.style.overflow = ''
-      }, HOLD_MS)
+    const setExtra = (px: number) => {
+      extra = px
+      section.style.setProperty('--extra', `${px}px`)
     }
     // Menu links jump across the page; they must not get caught by the hold.
     const onClick = (e: MouseEvent) => {
@@ -192,19 +187,27 @@ function FallingStatement() {
     }
     const update = () => {
       frame = 0
-      if (lockY >= 0 && Math.abs(window.scrollY - lockY) > 1) scrollTo(lockY)
       const rect = section.getBoundingClientRect()
-      // 0 when the section enters at the bottom of the viewport, 1 when it leaves.
-      const target = clamp01((window.innerHeight - rect.top) / rect.height)
+      const vh = window.innerHeight
+      // 0 when the section enters at the bottom of the viewport, 1 when it leaves
+      // (measured on the base height, so the hold extension does not rewind it).
+      const target = clamp01((vh - rect.top) / (rect.height - extra))
       if (p < 0 && target > AMA_AT) armed = false // page restored below the statement
-      if (target < 0.3) armed = true
-      else if (armed && target > AMA_AT) {
+      if (target < 0.2) {
+        armed = true
+        if (extra) setExtra(0)
+      } else if (armed && target > AMA_AT) {
         armed = false
         if (Date.now() - jumping > 2000) {
-          hold()
-          return update()
+          holdUntil = Date.now() + HOLD_MS
+          // Afterwards, drop the unused growth below the viewport (no visible jump).
+          setTimeout(() => {
+            const r = section.getBoundingClientRect()
+            setExtra(Math.max(0, extra - Math.max(0, r.bottom - window.innerHeight * 2)))
+          }, HOLD_MS + 200)
         }
       }
+      if (Date.now() < holdUntil && rect.bottom < vh * 3) setExtra(extra + vh * 4)
       // Nothing to redraw once settled (e.g. while scrolling the rest of the page).
       if (target === p) return
       // Inertia: ease towards the scroll position instead of jumping to it.
@@ -244,7 +247,6 @@ function FallingStatement() {
       cancelAnimationFrame(frame)
       accent.remove()
       document.removeEventListener('click', onClick)
-      document.documentElement.style.overflow = ''
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
