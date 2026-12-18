@@ -198,8 +198,9 @@
   animation: hz-blink 1.4s steps(2) infinite;
 }
 
-.hz-tag-side {
-  transform: none;
+/* Right-aligned (x ≤ 940) so it stays inside the phone crop (x 330–950). */
+.hz-tag-right {
+  transform: translateX(-100%);
 }
 
 @keyframes hz-blink {

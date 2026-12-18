@@ -389,12 +389,12 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
             </span>
           )}
           {!seen.p && (
-            <span className="hz-tag hz-tag-side" style={{ left: 790, top: 330 }}>
+            <span className="hz-tag hz-tag-right" style={{ left: 915, top: 300 }}>
               {t.tagP}
             </span>
           )}
           {!seen.h && (
-            <span className="hz-tag hz-tag-side" style={{ left: 715, top: 572 }}>
+            <span className="hz-tag" style={{ left: 652, top: 608 }}>
               {t.tagH}
             </span>
           )}
