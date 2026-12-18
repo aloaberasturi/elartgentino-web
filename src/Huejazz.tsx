@@ -6,7 +6,11 @@ import car from './assets/huejazz/car.jpg'
 import tail from './assets/huejazz/tail.jpg'
 import crowd0 from './assets/huejazz/crowd0.webp'
 import crowd1 from './assets/huejazz/crowd1.webp'
-import jazz from './assets/huejazz/jazz.m4a'
+import heart from './assets/huejazz/heart.webp'
+// Public-domain tambourine hit (Freddythehat, Wikimedia Commons).
+import tambourine from './assets/huejazz/tambourine.m4a'
+// The film's opening platform scene (1.5–23.5 s): jazz, the metro and the crowd's footsteps.
+import metro from './assets/huejazz/metro.m4a'
 import './Huejazz.css'
 
 const frames = (prefix: string) =>
@@ -17,35 +21,34 @@ const frames = (prefix: string) =>
 const GRANDE = frames('g')
 const PEQUE = frames('p')
 
-/** Seconds of music before the crowd stops to listen. */
-const LISTEN_AFTER = 20
+/** When the metro and the crowd pass in the soundtrack (seconds into metro.m4a). */
+const TRAIN_AT = 5
+const CROWD_AT = 13
 const TRAIN_MS = 3800
 const CROWD_MS = 4200
 
 const T = {
   es: {
-    hint: 'TOCÁ A LOS HUEJAZZ',
-    tap: '¡tocá!',
+    hint: 'TOCÁ AL PADRE, AL HIJO Y AL SOMBRERO',
     sound: 'SONIDO',
     on: 'SÍ',
     off: 'NO',
     train: 'Que pase el metro',
-    grande: 'Huejazz Grande: tocar / pausar la música',
-    peque: 'Huejazz Pequeño: tocar / pausar la música',
+    grande: 'Huejazz Grande: empezar / parar',
+    peque: 'Huejazz Pequeño: pandereta',
+    hat: 'Echar una moneda al sombrero',
   },
   en: {
-    hint: 'TAP THE HUEJAZZ',
-    tap: 'tap!',
+    hint: 'TAP THE FATHER, THE SON AND THE HAT',
     sound: 'SOUND',
     on: 'ON',
     off: 'OFF',
     train: 'Send the metro',
-    grande: 'Big Huejazz: play / pause the music',
-    peque: 'Little Huejazz: play / pause the music',
+    grande: 'Big Huejazz: start / stop',
+    peque: 'Little Huejazz: tambourine',
+    hat: 'Toss a coin in the hat',
   },
 }
-
-type Note = { id: number; x: number; y: number; glyph: string }
 
 /**
  * Interactive version of the short "Huejazz" (father and son play jazz in the metro),
@@ -65,13 +68,13 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
   const [sound, setSound] = useState(true)
   const [playing, setPlaying] = useState(false)
   const [falling, setFalling] = useState<number[]>([])
-  const [notes, setNotes] = useState<Note[]>([])
   const [phase, setPhase] = useState<'idle' | 'fans' | 'end'>('idle')
   const [touched, setTouched] = useState(false)
+  const [hit, setHit] = useState(false)
   const busy = useRef({ train: false, crowd: false })
   const timers = useRef<number[]>([])
   const uid = useRef(0)
-  const listened = useRef(0)
+  const loops = useRef(0)
   const fansStarted = useRef(false)
 
   // Fit the 1280×720 stage; phones show only the centre around the duo.
@@ -118,9 +121,9 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     // Runners go left to right; when they stop, they gather on both sides of the band.
     a.getAnimations().forEach((x) => x.cancel())
     b.getAnimations().forEach((x) => x.cancel())
-    a.animate([{ transform: 'translateX(-1100px)' }, { transform: `translateX(${stop ? -30 : 1400}px)` }], opts)
+    a.animate([{ transform: 'translateX(-1100px)' }, { transform: `translateX(${stop ? 0 : 1400}px)` }], opts)
     const run = b.animate(
-      [{ transform: 'translateX(-600px)' }, { transform: `translateX(${stop ? 815 : 1900}px)` }],
+      [{ transform: 'translateX(-600px)' }, { transform: `translateX(${stop ? 800 : 1900}px)` }],
       opts,
     )
     run.onfinish = () => {
@@ -142,9 +145,9 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     run.onfinish = () => (busy.current.train = false)
   }, [])
 
-  // Ambient life: the crowd rushes by and the metro passes now and then.
+  // Ambient life while the band is silent: the crowd rushes by and the metro passes now and then.
   useEffect(() => {
-    if (!visible || phase !== 'idle') return
+    if (!visible || phase !== 'idle' || playing) return
     const first = setTimeout(() => crowdPass(), 2500)
     const crowd = setInterval(() => crowdPass(), 13000)
     const metro = setInterval(trainPass, 29000)
@@ -153,7 +156,7 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
       clearInterval(crowd)
       clearInterval(metro)
     }
-  }, [visible, phase, crowdPass, trainPass])
+  }, [visible, phase, playing, crowdPass, trainPass])
 
   const startFans = useCallback(() => {
     fansStarted.current = true
@@ -169,39 +172,50 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     later(() => setPhase('end'), CROWD_MS + 3200)
   }, [crowdPass])
 
-  // While the music sounds: notes drift up and the crowd slowly starts paying attention.
-  useEffect(() => {
-    if (!playing) return
-    const id = setInterval(() => {
-      const n = ++uid.current
-      const fromGrande = n % 3 !== 0
-      const note = {
-        id: n,
-        x: (fromGrande ? 615 : 790) + Math.random() * 30 - 15,
-        y: fromGrande ? 300 : 380,
-        glyph: fromGrande ? ['♪', '♫', '♩'][n % 3] : '✱',
-      }
-      setNotes((list) => [...list, note])
-      later(() => setNotes((list) => list.filter((m) => m.id !== n)), 2200)
-      listened.current += 0.6
-      if (!fansStarted.current && listened.current >= LISTEN_AFTER) startFans()
-    }, 600)
-    return () => clearInterval(id)
-  }, [playing, startFans])
-
   const toggleMusic = () => {
     setTouched(true)
     if (!music.current) {
-      const a = new Audio(jazz)
+      const a = new Audio(metro)
       a.loop = true
       a.muted = !sound
       a.onplay = () => setPlaying(true)
       a.onpause = () => setPlaying(false)
+      // Scene in sync with the soundtrack; on the second time round the crowd stops to listen.
+      let last = 0
+      a.ontimeupdate = () => {
+        const now = a.currentTime
+        if (now < last) loops.current += 1
+        const crossed = (at: number) => last < at && now >= at
+        if (crossed(TRAIN_AT)) trainPass()
+        if (crossed(CROWD_AT)) {
+          if (loops.current >= 1 && !fansStarted.current) startFans()
+          else if (!fansStarted.current) crowdPass()
+        }
+        last = now
+      }
       music.current = a
     }
     const a = music.current
     if (a.paused) void a.play()
     else a.pause()
+  }
+
+  const shake = () => {
+    setTouched(true)
+    const a = new Audio(tambourine)
+    a.muted = !sound
+    a.playbackRate = 0.92 + Math.random() * 0.16
+    void a.play()
+    setHit(false)
+    requestAnimationFrame(() => setHit(true))
+    later(() => setHit(false), 320)
+  }
+
+  const dropCoin = () => {
+    setTouched(true)
+    const id = ++uid.current
+    setFalling((f) => [...f, id])
+    later(() => setFalling((f) => f.filter((x) => x !== id)), 700)
   }
 
   const toggleSound = () => {
@@ -231,41 +245,22 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
             <img src={GRANDE[gFrame]} alt="" draggable={false} />
           </button>
           <button
-            className={`hz-char hz-peque${playing ? ' playing' : ''}`}
-            onClick={toggleMusic}
+            className={`hz-char hz-peque${playing ? ' playing' : ''}${hit ? ' hit' : ''}`}
+            onClick={shake}
             aria-label={t.peque}
-            aria-pressed={playing}
           >
             <img src={PEQUE[pFrame]} alt="" draggable={false} />
           </button>
-          <img src={hat} alt="" className="hz-hat" draggable={false} />
+          <button className="hz-hat" onClick={dropCoin} aria-label={t.hat}>
+            <img src={hat} alt="" draggable={false} />
+          </button>
           {falling.map((id) => (
             <img key={id} src={coin} alt="" className="hz-coin" draggable={false} />
           ))}
 
           <img ref={crowdB} src={crowd1} alt="" className="hz-crowd hz-crowd-front" draggable={false} />
 
-          {notes.map((n) => (
-            <span key={n.id} className="hz-note" style={{ left: n.x, top: n.y }}>
-              {n.glyph}
-            </span>
-          ))}
-
-          {phase === 'end' && (
-            <svg className="hz-heart" viewBox="0 0 100 90" aria-hidden="true">
-              <path d="M50 86 C20 62 4 46 6 26 C8 8 32 2 50 22 C68 2 92 8 94 26 C96 46 80 62 50 86 Z" />
-            </svg>
-          )}
-          {!touched && (
-            <>
-              <span className="hz-hint" style={{ left: 420, top: 190 }}>
-                {t.tap}
-              </span>
-              <span className="hz-hint" style={{ left: 735, top: 300, animationDelay: '0.6s' }}>
-                {t.tap}
-              </span>
-            </>
-          )}
+          {phase === 'end' && <img src={heart} alt="" className="hz-heart" draggable={false} />}
 
           <div ref={train} className="hz-train" aria-hidden="true">
             <img src={tail} alt="" className="hz-head" draggable={false} />

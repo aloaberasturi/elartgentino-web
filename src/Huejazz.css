@@ -69,22 +69,24 @@
 .hz-crowd {
   position: absolute;
   top: 190px;
-  height: 440px;
+  height: 448px;
   width: auto;
   pointer-events: none;
   transform: translateX(-1400px);
-  /* Soften the hard crop of the cut-outs at their sides. */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   animation: hz-run 0.25s steps(1) infinite;
 }
 
 .hz-crowd-back {
   z-index: 2;
+  /* Soften the side where the cut-out crosses other runners. */
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 6%);
+  mask-image: linear-gradient(to left, transparent, #000 6%);
 }
 
 .hz-crowd-front {
   z-index: 6;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%);
+  mask-image: linear-gradient(to right, transparent, #000 6%);
 }
 
 .hz-crowd.listening {
@@ -140,6 +142,10 @@
   animation: hz-jump 0.42s steps(2) infinite;
 }
 
+.hz-peque.hit {
+  animation: hz-jump 0.3s steps(2) 1;
+}
+
 .hz-grande.playing {
   animation: hz-blow 0.84s steps(2) infinite;
 }
@@ -156,7 +162,6 @@
 
 .hz-hat {
   position: absolute;
-  pointer-events: none;
   left: 600px;
   top: 560px;
   z-index: 5;
@@ -179,59 +184,19 @@
   100% { transform: translateY(0) rotate(540deg); opacity: 0; }
 }
 
-.hz-note {
-  position: absolute;
-  z-index: 7;
-  font-family: var(--brush, 'Mansalva', cursive);
-  font-size: 54px;
-  line-height: 1;
-  color: var(--red, #e0162b);
-  pointer-events: none;
-  animation: hz-note 2.2s steps(11) forwards;
-}
-
-@keyframes hz-note {
-  0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; }
-  10% { opacity: 1; }
-  50% { transform: translate(30px, -110px) rotate(10deg); }
-  100% { transform: translate(-10px, -230px) rotate(-8deg); opacity: 0; }
-}
-
 .hz-heart {
   position: absolute;
-  left: 600px;
-  top: 120px;
-  width: 90px;
+  left: 570px;
+  top: 80px;
+  width: 140px;
   z-index: 7;
-  fill: var(--red, #e0162b);
-  animation:
-    hz-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
-    hz-beat 0.84s steps(2) 0.5s infinite;
-}
-
-@keyframes hz-pop {
-  from { transform: scale(0); }
-  to { transform: scale(1); }
-}
-
-@keyframes hz-beat {
-  0% { scale: 1; }
-  50% { scale: 1.1; }
-}
-
-.hz-hint {
-  position: absolute;
-  z-index: 8;
-  font-family: var(--brush, 'Mansalva', cursive);
-  font-size: 46px;
-  color: var(--red, #e0162b);
   pointer-events: none;
-  animation: hz-pulse 1.2s steps(2) infinite;
+  animation: hz-ink-in 1.6s ease-out both;
 }
 
-@keyframes hz-pulse {
-  0% { transform: rotate(-6deg) scale(1); }
-  50% { transform: rotate(-2deg) scale(1.12); }
+@keyframes hz-ink-in {
+  from { opacity: 0; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
 }
 
 .hz-train {
