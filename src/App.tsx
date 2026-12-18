@@ -154,7 +154,7 @@ function FallingStatement() {
         s: el.style.getPropertyValue('--s'),
         delay: (i / 30) * 0.12 + Math.abs(r(1)) * 0.04,
         stays: HIDDEN.has(i),
-        outDelay: Math.abs(r(3)) * 0.12,
+        outDelay: Math.abs(r(3)) * 0.18,
         spin: r(4) * 140,
         drift: r(5) * 12,
       }
@@ -175,8 +175,8 @@ function FallingStatement() {
       const p = clamp01((window.innerHeight - rect.top) / rect.height)
             for (const l of letters) {
         const tin = clamp01((p - 0.03 - l.delay) / 0.2)
-        const tout = l.stays ? 0 : clamp01((p - 0.32 - l.outDelay) / 0.16)
-        const y = (1 - easeOutBack(tin)) * -110 + tout * tout * 130
+        const tout = l.stays ? 0 : clamp01((p - 0.3 - l.outDelay) / 0.3)
+        const y = (1 - easeOutBack(tin)) * -110 + tout ** 1.6 * 115
         const rot = (1 - tin) * l.spin * 0.6 + tout * l.spin
         l.el.style.opacity = String(Math.min(1, tin * 3))
         l.el.style.transform =
@@ -184,7 +184,7 @@ function FallingStatement() {
           `rotate(calc(${l.base} + ${rot}deg)) scale(${l.s})`
       }
       // Time-based (not scroll-based) so the word turns red right after the fall.
-      h1.classList.toggle('ama', p > 0.6)
+      h1.classList.toggle('ama', p > 0.72)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
