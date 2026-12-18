@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { imageFor, postUrl, works, type Work } from './works'
 import { projectImage, projects } from './projects'
 import { brailleTransition, initialLang, locale, tr, type Lang } from './i18n'
+import Huejazz from './Huejazz'
 import signature from './assets/signature.png'
 import './App.css'
 
@@ -23,6 +24,8 @@ const useT = () => {
   const lang = useContext(LangContext)
   return (text: string) => tr(lang, text)
 }
+
+const HUEJAZZ_FILM = 'https://www.youtube.com/watch?v=cE7xzMX-2GA'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -124,7 +127,7 @@ function SectionHead({ index, label, code }: { index: number; label: string; cod
   return (
     <div className="section-head">
       <span className="index">
-        {index}/5
+        {index}/6
       </span>
       <span>{t(label)}</span>
       <span className="code">{code}</span>
@@ -496,8 +499,19 @@ export default function App() {
         </a>
       </section>
 
+      <section id="huejazz" className="dark huejazz">
+        <SectionHead index={4} label="HUEJAZZ" code="ART/4" />
+        <p className="huejazz-intro">
+          {t('PADRE E HIJO TOCAN JAZZ EN EL METRO. CORTO ANIMADO CON HUELLAS DACTILARES · FINALISTA NOTODOFILMFEST.')}{' '}
+          <a href={HUEJAZZ_FILM} target="_blank" rel="noreferrer" className="link">
+            {t('MIRÁ EL CORTO ↗')}
+          </a>
+        </p>
+        <Huejazz lang={lang} />
+      </section>
+
       <section id="sobre" className="dark about">
-        <SectionHead index={4} label="SOBRE MÍ" code="ART/4" />
+        <SectionHead index={5} label="SOBRE MÍ" code="ART/5" />
         <div className="about-grid">
           <Reveal className="about-portrait">
             <img src={projectImage('portrait1')} alt={t('Matías Varela, el Artgentino')} />
@@ -524,7 +538,7 @@ export default function App() {
       </section>
 
       <section className="light recognitions">
-        <SectionHead index={5} label="FESTIVALES Y COLABORACIONES" code="ART/5" />
+        <SectionHead index={6} label="FESTIVALES Y COLABORACIONES" code="ART/6" />
         <Reveal>
           <ul>
             {recognitions.map((r, i) => (

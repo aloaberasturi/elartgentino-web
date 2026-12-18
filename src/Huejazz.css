@@ -1,0 +1,305 @@
+.hz {
+  width: 100%;
+}
+
+.hz-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: #eff2e9;
+  border: 1px solid rgba(246, 245, 242, 0.25);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hz-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  isolation: isolate;
+}
+
+/* Cut-outs keep some paper around the ink; multiply blends it into the background. */
+.hz-crowd,
+.hz-char,
+.hz-hat,
+.hz-coin {
+  mix-blend-mode: multiply;
+}
+
+.hz-stage img {
+  display: block;
+  -webkit-user-drag: none;
+}
+
+.hz-stage button {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.hz-stage button:focus-visible {
+  outline: 3px dashed var(--red, #e0162b);
+  outline-offset: 4px;
+}
+
+.hz-bg {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  z-index: 0;
+}
+
+.hz-sign {
+  left: 35px;
+  top: 95px;
+  width: 210px;
+  height: 65px;
+  z-index: 1;
+}
+
+.hz-crowd {
+  position: absolute;
+  top: 190px;
+  height: 440px;
+  width: auto;
+  pointer-events: none;
+  transform: translateX(-1400px);
+  /* Soften the hard crop of the cut-outs at their sides. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  animation: hz-run 0.25s steps(1) infinite;
+}
+
+.hz-crowd-back {
+  z-index: 2;
+}
+
+.hz-crowd-front {
+  z-index: 6;
+}
+
+.hz-crowd.listening {
+  animation: hz-sway 1.68s steps(2) infinite;
+}
+
+@keyframes hz-run {
+  0% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes hz-sway {
+  0% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+.hz-char {
+  z-index: 3;
+  transition: scale 0.15s;
+}
+
+.hz-char img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hz-grande {
+  left: 470px;
+  top: 230px;
+  width: 190px;
+  height: 390px;
+}
+
+.hz-peque {
+  left: 660px;
+  top: 340px;
+  width: 150px;
+  height: 235px;
+  z-index: 4;
+}
+
+.hz-char:not(.playing):hover {
+  animation: hz-wiggle 0.5s steps(2) infinite;
+}
+
+@keyframes hz-wiggle {
+  0% { rotate: -1.5deg; }
+  50% { rotate: 1.5deg; }
+}
+
+.hz-peque.playing {
+  animation: hz-jump 0.42s steps(2) infinite;
+}
+
+.hz-grande.playing {
+  animation: hz-blow 0.84s steps(2) infinite;
+}
+
+@keyframes hz-jump {
+  0% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}
+
+@keyframes hz-blow {
+  0% { scale: 1; }
+  50% { scale: 1.02; }
+}
+
+.hz-hat {
+  position: absolute;
+  pointer-events: none;
+  left: 600px;
+  top: 560px;
+  z-index: 5;
+}
+
+.hz-coin {
+  position: absolute;
+  left: 640px;
+  top: 560px;
+  width: 54px;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  animation: hz-fall 0.65s cubic-bezier(0.5, 0, 1, 1) forwards;
+}
+
+@keyframes hz-fall {
+  0% { transform: translateY(-560px) rotate(0); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(0) rotate(540deg); opacity: 0; }
+}
+
+.hz-note {
+  position: absolute;
+  z-index: 7;
+  font-family: var(--brush, 'Mansalva', cursive);
+  font-size: 54px;
+  line-height: 1;
+  color: var(--red, #e0162b);
+  pointer-events: none;
+  animation: hz-note 2.2s steps(11) forwards;
+}
+
+@keyframes hz-note {
+  0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(30px, -110px) rotate(10deg); }
+  100% { transform: translate(-10px, -230px) rotate(-8deg); opacity: 0; }
+}
+
+.hz-heart {
+  position: absolute;
+  left: 600px;
+  top: 120px;
+  width: 90px;
+  z-index: 7;
+  fill: var(--red, #e0162b);
+  animation:
+    hz-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    hz-beat 0.84s steps(2) 0.5s infinite;
+}
+
+@keyframes hz-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes hz-beat {
+  0% { scale: 1; }
+  50% { scale: 1.1; }
+}
+
+.hz-hint {
+  position: absolute;
+  z-index: 8;
+  font-family: var(--brush, 'Mansalva', cursive);
+  font-size: 46px;
+  color: var(--red, #e0162b);
+  pointer-events: none;
+  animation: hz-pulse 1.2s steps(2) infinite;
+}
+
+@keyframes hz-pulse {
+  0% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(-2deg) scale(1.12); }
+}
+
+.hz-train {
+  position: absolute;
+  top: 185px;
+  left: 0;
+  display: flex;
+  z-index: 7;
+  pointer-events: none;
+  transform: translateX(1300px);
+}
+
+.hz-train img {
+  height: 530px;
+  width: auto;
+  flex: none;
+}
+
+.hz-head {
+  transform: scaleX(-1);
+}
+
+.hz-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 0.8rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f6f5f2;
+}
+
+.hz-caption {
+  opacity: 0.75;
+}
+
+.hz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.hz-actions button {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--red, #e0162b);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.hz-actions button:hover {
+  color: #fff;
+}
+
+.hz-actions button:focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz-crowd,
+  .hz-char:hover,
+  .hz-hint {
+    animation: none;
+  }
+}

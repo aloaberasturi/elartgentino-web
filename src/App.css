@@ -621,3 +621,9 @@ footer {
 .lang-switch a:not(.active) {
   opacity: 0.6;
 }
+
+/* ---------- huejazz ---------- */
+.huejazz-intro {
+  max-width: 52ch;
+  margin: 0 0 2.5rem auto;
+}
