@@ -212,7 +212,8 @@ function FallingStatement() {
         if (extra) setExtra(0)
       } else if (armed && target > AMA_AT) {
         armed = false
-        if (Date.now() - jumping > 2000) {
+        // Only hold while the pinned statement is on screen (not after a jump past it).
+        if (Date.now() - jumping > 2000 && rect.bottom > 0 && target < 1) {
           holdUntil = Date.now() + HOLD_MS
           // Afterwards, drop the unused growth below the viewport (no visible jump).
           setTimeout(() => {
@@ -221,7 +222,9 @@ function FallingStatement() {
           }, HOLD_MS + 200)
         }
       }
-      if (Date.now() < holdUntil && rect.bottom < vh * 3) setExtra(extra + vh * 4)
+      // Grow only while the pin is visible, and cap it (each growth step is a relayout on iOS).
+      if (Date.now() < holdUntil && rect.bottom > 0 && rect.bottom < vh * 3 && extra < vh * 8)
+        setExtra(extra + vh * 4)
       // Nothing to redraw once settled (e.g. while scrolling the rest of the page).
       if (target === p) return
       // Inertia: ease towards the scroll position instead of jumping to it.

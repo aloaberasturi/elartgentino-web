@@ -623,6 +623,21 @@ footer {
 }
 
 /* ---------- huejazz ---------- */
+/* The scene stays pinned for a stretch of scroll so it is not missed. */
+.huejazz::after {
+  content: '';
+  display: block;
+  height: 90vh;
+}
+.huejazz .hz {
+  position: sticky;
+  top: max(72px, calc(50vh - 27vw));
+}
+@media (max-width: 700px) {
+  .huejazz .hz {
+    top: max(72px, calc(50vh - 62vw));
+  }
+}
 .huejazz-intro {
   max-width: 52ch;
   margin: 0 0 2.5rem auto;
