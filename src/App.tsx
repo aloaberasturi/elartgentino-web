@@ -295,7 +295,7 @@ function Lightbox({ work, onClose }: { work: Work; onClose: () => void }) {
           <span className="muted">{formatDate(work.date).toUpperCase()}</span>
           {work.note && <span>{work.note.toUpperCase()}</span>}
           <a href={postUrl(work.id)} target="_blank" rel="noreferrer" className="link">
-            VER EN INSTAGRAM ↗
+            MIRALO EN INSTAGRAM ↗
           </a>
         </figcaption>
       </figure>
@@ -323,7 +323,7 @@ export default function App() {
           <a href="#sobre">[ SOBRE MÍ ]</a>
         </nav>
         <a href="#contacto" className="link nav-cta">
-          ESCRÍBEME ↗
+          ESCRIBIME ↗
         </a>
       </header>
 
@@ -333,7 +333,7 @@ export default function App() {
         <img src={signature} alt="El Artgentino" className="cover-signature" />
         <span className="corner bl">BASADO<br />EN PARÍS</span>
         <Flower className="flower cover-flower" />
-        <span className="corner br">DESLIZA ↓</span>
+        <span className="corner br">BAJÁ ↓</span>
       </section>
 
       <FallingStatement />
@@ -364,7 +364,7 @@ export default function App() {
           ))}
         </div>
         <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="link more">
-          MÁS OBRA EN INSTAGRAM ↗
+          MIRÁ MÁS OBRA EN INSTAGRAM ↗
         </a>
       </section>
 
