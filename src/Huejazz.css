@@ -130,8 +130,20 @@
   z-index: 4;
 }
 
-.hz-char:not(.playing):hover {
-  animation: hz-wiggle 0.5s steps(2) infinite;
+.hz-char {
+  animation: hz-breathe 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes hz-breathe {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1.006 1.018; }
+}
+
+@media (hover: hover) {
+  .hz-char:not(.playing):hover {
+    animation: hz-wiggle 0.5s steps(2) infinite;
+  }
 }
 
 @keyframes hz-wiggle {

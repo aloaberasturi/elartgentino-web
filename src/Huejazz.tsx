@@ -316,6 +316,11 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
   const shake = () => {
     setTouched(true)
     setSeen((v) => ({ ...v, p: true }))
+    // iOS: resume inside the tap itself, and play even with the silent switch on (as the soundtrack does).
+    const nav = navigator as Navigator & { audioSession?: { type: string } }
+    if (nav.audioSession) nav.audioSession.type = 'playback'
+    audioCtx ??= new AudioContext()
+    void audioCtx.resume()
     void load(tambourine).then((buffer) => {
       const ctx = audioCtx!
       void ctx.resume()
@@ -348,8 +353,9 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
     stepsNode.current?.gain.gain.setTargetAtTime(next ? STEPS_GAIN : 0, audioCtx!.currentTime, 0.05)
   }
 
-  const gFrame = playing ? tick % GRANDE.length : Math.floor(tick / 4) % 2
-  const pFrame = playing ? tick % PEQUE.length : Math.floor(tick / 4) % 2
+  // At rest both hold their first frame and breathe together (CSS).
+  const gFrame = playing ? tick % GRANDE.length : 0
+  const pFrame = playing ? tick % PEQUE.length : 0
 
   return (
     <div className="hz">
