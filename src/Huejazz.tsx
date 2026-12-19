@@ -7,6 +7,7 @@ import tail from './assets/huejazz/tail.jpg'
 import crowd0 from './assets/huejazz/crowd0.webp'
 import crowd1 from './assets/huejazz/crowd1.webp'
 import heart from './assets/huejazz/heart.webp'
+import title from './assets/huejazz/title.webp'
 // Public-domain tambourine hit (Freddythehat, Wikimedia Commons).
 import tambourine from './assets/huejazz/tambourine.m4a'
 // Public-domain footsteps with reverb ("Church, people walking", stephan, Wikimedia Commons).
@@ -383,6 +384,7 @@ export default function Huejazz({ lang }: { lang: 'es' | 'en' }) {
 
           <img ref={crowdB} src={crowd1} alt="" className="hz-crowd hz-crowd-front" draggable={false} />
 
+          <img src={title} alt="Huejazz" className={`hz-title${seen.g ? ' gone' : ''}`} draggable={false} />
           {!seen.g && (
             <span className="hz-tag" style={{ left: 565, top: 200 }}>
               {t.tagG}
