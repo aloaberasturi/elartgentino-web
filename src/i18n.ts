@@ -106,7 +106,7 @@ const toBraille = (ch: string) => {
 
 type Item = { node: Text; chars: string[]; dots: string[]; at: number[]; last: string }
 
-/** Visible text nodes, minus the manifesto and the Huejazz scene. */
+/** Visible text nodes, minus the manifesto. */
 function visibleTexts(): Text[] {
   const root = document.getElementById('root')
   if (!root) return []
@@ -114,7 +114,7 @@ function visibleTexts(): Text[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       const el = n.parentElement
-      if (!el || !n.nodeValue?.trim() || el.closest('.statement, .hz, script, style')) return NodeFilter.FILTER_REJECT
+      if (!el || !n.nodeValue?.trim() || el.closest('.statement, script, style')) return NodeFilter.FILTER_REJECT
       const r = el.getBoundingClientRect()
       return r.bottom > 0 && r.top < vh && r.width > 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
     },
